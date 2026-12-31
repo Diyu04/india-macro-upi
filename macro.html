@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Macro vs Digital Reality — India Macro &amp; UPI Pulse</title>
+  <meta name="description" content="India real GDP growth, CPI inflation, UPI share of nominal GDP, RBI policy rates, and post-2020 structural shifts." />
+  <script>
+    (function () {
+      var t = localStorage.getItem("india_macro_theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body data-page="macro">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="glass-nav">
+    <div class="container nav-inner">
+      <a href="./index.html" class="brand-lockup">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">India Macro <em>&amp; UPI Pulse</em></span>
+      </a>
+
+      <nav class="app-tabs" aria-label="Pages">
+        <a href="./index.html" class="app-tab"><i data-lucide="activity"></i><span>Pulse</span></a>
+        <a href="./map.html" class="app-tab"><i data-lucide="map"></i><span>India Map</span></a>
+        <a href="./ecosystem.html" class="app-tab"><i data-lucide="layers"></i><span>Ecosystem</span></a>
+        <a href="./macro.html" class="app-tab active" aria-current="page"><i data-lucide="bar-chart-3"></i><span>Macro</span></a>
+        <a href="./analyst.html" class="app-tab"><i data-lucide="sparkles"></i><span>AI Desk</span></a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="live-pill" title="Official NPCI Nov 2026 pace: 823.83M txns/day">
+          <span class="pulse-dot"></span>
+          <span>9,535/sec</span>
+        </div>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch theme" title="Switch theme">
+          <i data-lucide="sun" class="theme-icon-sun"></i>
+          <i data-lucide="moon" class="theme-icon-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container app-main">
+    <div class="view-bar">
+      <div>
+        <span class="section-eyebrow">WORLD BANK 2017–2025 · RBI DEC 2026</span>
+        <h2>Macro vs Digital Reality</h2>
+      </div>
+      <div class="range-pair compact-slider">
+        <strong id="macro-range-label">2017–2025</strong>
+        <label><span>From</span><input type="range" id="macro-start-slider" min="2017" max="2023" value="2017" step="1" /></label>
+        <label><span>To</span><input type="range" id="macro-end-slider" min="2019" max="2025" value="2025" step="1" /></label>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="glass-card">
+        <div class="card-head">
+          <h3>Real GDP vs CPI Inflation (%)</h3>
+          <p class="card-sub">2025 Goldilocks: <strong>+7.82% GDP</strong> · <strong>2.40% CPI</strong></p>
+        </div>
+        <div id="macro-rates-chart" class="echarts-box echarts-med"></div>
+        <div class="card-foot">World Bank Open Data API (NY.GDP.MKTP.KD.ZG &amp; FP.CPI.TOTL.ZG)</div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head card-head-split">
+          <div>
+            <h3>UPI Scale vs Economy</h3>
+            <p class="card-sub"><strong>0.3% → 86.8%</strong> of Nominal GDP</p>
+          </div>
+          <div class="segmented subtle">
+            <button type="button" class="seg-btn active" data-digital-mode="gdp">% GDP</button>
+            <button type="button" class="seg-btn" data-digital-mode="inclusion">Internet</button>
+          </div>
+        </div>
+        <div id="digital-share-chart" class="echarts-box echarts-med"></div>
+        <div class="card-foot">NPCI / World Bank Nominal INR GDP &amp; ITU</div>
+      </div>
+    </div>
+
+    <div class="glass-card rbi-card">
+      <div class="rbi-top">
+        <h3><i data-lucide="landmark"></i> RBI Policy Rates</h3>
+        <span class="rbi-pill" id="rbi-date-badge">Official RBI NSDP</span>
+      </div>
+      <div class="rbi-grid" id="rbi-rates-grid"></div>
+    </div>
+
+    <div class="sub-bar">
+      <h3>What Changed Since 2020?</h3>
+      <div class="segmented subtle">
+        <button type="button" class="seg-btn active" data-since-mode="annual">2020 → 2025</button>
+        <button type="button" class="seg-btn" data-since-mode="monthly">Nov '20 → '26</button>
+      </div>
+    </div>
+    <div class="insights-grid" id="since-2020-grid"></div>
+
+    <details class="glass-card ledger-details">
+      <summary>
+        <span><i data-lucide="table-2"></i> Annual Data Table (2017–2026 YTD)</span>
+        <span class="summary-hint">Expand</span>
+      </summary>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Year</th><th class="num">Volume</th><th class="num">Value</th><th class="num">Ticket</th>
+              <th class="num">% GDP</th><th class="num">GDP</th><th class="num">CPI</th><th class="num">Net %</th>
+            </tr>
+          </thead>
+          <tbody id="annual-table-body"></tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+
+  <footer class="mini-footer">
+    <div class="container mini-footer-inner">
+      <span>Built by <strong>Diya Bajaj</strong> (<a href="https://github.com/Diyu04/india-macro-upi" target="_blank" rel="noopener noreferrer">@Diyu04</a>)</span>
+      <span>100% Real Official Data · NPCI · World Bank · RBI</span>
+    </div>
+  </footer>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <a href="./index.html" class="dock-btn"><i data-lucide="activity"></i><span>Pulse</span></a>
+    <a href="./map.html" class="dock-btn"><i data-lucide="map"></i><span>Map</span></a>
+    <a href="./ecosystem.html" class="dock-btn"><i data-lucide="layers"></i><span>Apps</span></a>
+    <a href="./macro.html" class="dock-btn active" aria-current="page"><i data-lucide="bar-chart-3"></i><span>Macro</span></a>
+    <a href="./analyst.html" class="dock-btn"><i data-lucide="sparkles"></i><span>AI</span></a>
+  </nav>
+</body>
+</html>

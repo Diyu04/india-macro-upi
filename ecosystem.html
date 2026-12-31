@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPI Ecosystem, Apps &amp; P2M — India Macro &amp; UPI Pulse</title>
+  <meta name="description" content="Explore P2M merchant takeover, falling ticket sizes, Top 10 UPI apps, Volume-vs-Ticket bubble map, and Top 10 remitter banks." />
+  <script>
+    (function () {
+      var t = localStorage.getItem("india_macro_theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body data-page="ecosystem">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="glass-nav">
+    <div class="container nav-inner">
+      <a href="./index.html" class="brand-lockup">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">India Macro <em>&amp; UPI Pulse</em></span>
+      </a>
+
+      <nav class="app-tabs" aria-label="Pages">
+        <a href="./index.html" class="app-tab"><i data-lucide="activity"></i><span>Pulse</span></a>
+        <a href="./map.html" class="app-tab"><i data-lucide="map"></i><span>India Map</span></a>
+        <a href="./ecosystem.html" class="app-tab active" aria-current="page"><i data-lucide="layers"></i><span>Ecosystem</span></a>
+        <a href="./macro.html" class="app-tab"><i data-lucide="bar-chart-3"></i><span>Macro</span></a>
+        <a href="./analyst.html" class="app-tab"><i data-lucide="sparkles"></i><span>AI Desk</span></a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="live-pill" title="Official NPCI Nov 2026 pace: 823.83M txns/day">
+          <span class="pulse-dot"></span>
+          <span>9,535/sec</span>
+        </div>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch theme" title="Switch theme">
+          <i data-lucide="sun" class="theme-icon-sun"></i>
+          <i data-lucide="moon" class="theme-icon-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container app-main">
+    <div class="view-bar">
+      <div>
+        <span class="section-eyebrow">MERCHANT REVOLUTION &amp; MARKET SHARE</span>
+        <h2>UPI Ecosystem &amp; Ticket Collapse</h2>
+      </div>
+      <div class="segmented" role="group" aria-label="Ecosystem view">
+        <button type="button" class="seg-btn active" data-eco-tab="apps">Top Apps</button>
+        <button type="button" class="seg-btn" data-eco-tab="scatter">Ticket Map</button>
+        <button type="button" class="seg-btn" data-eco-tab="banks">Top Banks</button>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <div class="glass-card">
+        <div class="card-head">
+          <h3>P2M Merchant Surge vs Ticket Collapse</h3>
+          <p class="card-sub">Merchant share: <strong>39.1% → 62.6%</strong> · P2M avg: <strong>₹620</strong> vs P2P <strong>₹2,331</strong></p>
+        </div>
+        <div id="p2m-chart" class="echarts-box echarts-med"></div>
+        <div class="card-foot">NPCI P2P &amp; P2M Statistics (Nov 2021 to Nov 2026)</div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <h3 id="ecosystem-bar-title">Top 10 UPI Apps (Nov 2026)</h3>
+          <p class="card-sub" id="ecosystem-bar-sub"></p>
+        </div>
+        <div id="ecosystem-bar-chart" class="echarts-box echarts-med"></div>
+        <div class="card-foot">NPCI UPI Apps &amp; Top 50 Member Banks (Nov 2026)</div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="mini-footer">
+    <div class="container mini-footer-inner">
+      <span>Built by <strong>Diya Bajaj</strong> (<a href="https://github.com/Diyu04/india-macro-upi" target="_blank" rel="noopener noreferrer">@Diyu04</a>)</span>
+      <span>100% Real Official Data · NPCI · World Bank · RBI</span>
+    </div>
+  </footer>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <a href="./index.html" class="dock-btn"><i data-lucide="activity"></i><span>Pulse</span></a>
+    <a href="./map.html" class="dock-btn"><i data-lucide="map"></i><span>Map</span></a>
+    <a href="./ecosystem.html" class="dock-btn active" aria-current="page"><i data-lucide="layers"></i><span>Apps</span></a>
+    <a href="./macro.html" class="dock-btn"><i data-lucide="bar-chart-3"></i><span>Macro</span></a>
+    <a href="./analyst.html" class="dock-btn"><i data-lucide="sparkles"></i><span>AI</span></a>
+  </nav>
+</body>
+</html>

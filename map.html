@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India Regional UPI Map — India Macro &amp; UPI Pulse</title>
+  <meta name="description" content="Interactive 36-state and 780-district India UPI Choropleth Map from official NPCI Nov 2026 statistics." />
+  <script>
+    (function () {
+      var t = localStorage.getItem("india_macro_theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body data-page="map">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="glass-nav">
+    <div class="container nav-inner">
+      <a href="./index.html" class="brand-lockup">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">India Macro <em>&amp; UPI Pulse</em></span>
+      </a>
+
+      <nav class="app-tabs" aria-label="Pages">
+        <a href="./index.html" class="app-tab"><i data-lucide="activity"></i><span>Pulse</span></a>
+        <a href="./map.html" class="app-tab active" aria-current="page"><i data-lucide="map"></i><span>India Map</span></a>
+        <a href="./ecosystem.html" class="app-tab"><i data-lucide="layers"></i><span>Ecosystem</span></a>
+        <a href="./macro.html" class="app-tab"><i data-lucide="bar-chart-3"></i><span>Macro</span></a>
+        <a href="./analyst.html" class="app-tab"><i data-lucide="sparkles"></i><span>AI Desk</span></a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="live-pill" title="Official NPCI Nov 2026 pace: 823.83M txns/day">
+          <span class="pulse-dot"></span>
+          <span>9,535/sec</span>
+        </div>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch theme" title="Switch theme">
+          <i data-lucide="sun" class="theme-icon-sun"></i>
+          <i data-lucide="moon" class="theme-icon-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container app-main">
+    <div class="view-bar">
+      <div>
+        <span class="section-eyebrow">NPCI NOV 2026 · 36 STATES &amp; 780 DISTRICTS</span>
+        <h2>India Regional UPI Map</h2>
+      </div>
+      <div class="segmented" role="group" aria-label="Map metric">
+        <button type="button" class="seg-btn active" data-map-metric="volume"><i data-lucide="map"></i> Volume</button>
+        <button type="button" class="seg-btn" data-map-metric="value"><i data-lucide="indian-rupee"></i> Value</button>
+        <button type="button" class="seg-btn" data-map-metric="ticket"><i data-lucide="receipt"></i> Avg Ticket</button>
+      </div>
+    </div>
+
+    <div class="map-layout">
+      <div class="glass-card map-canvas-card">
+        <div class="map-top-bar">
+          <span class="map-hint"><i data-lucide="mouse-pointer-click"></i> Tap any state for districts</span>
+          <button type="button" class="seg-btn subtle-reset" id="map-reset-btn" hidden>
+            <i data-lucide="rotate-ccw"></i> All India
+          </button>
+        </div>
+        <div id="india-map-chart" class="echarts-box echarts-map"></div>
+        <div class="card-foot">NPCI Statewise Stats (Nov 2026) · 57.6% of national volume mapped to pincodes.</div>
+      </div>
+
+      <aside class="glass-card map-side-card">
+        <div id="map-national-view">
+          <div class="card-head card-head-split">
+            <div>
+              <h3 id="map-side-title">Top 10 States</h3>
+              <p class="card-sub" id="map-side-sub">Tap a row to drill down</p>
+            </div>
+            <div class="segmented subtle">
+              <button type="button" class="seg-btn active" data-map-side-tab="states">States</button>
+              <button type="button" class="seg-btn" data-map-side-tab="districts">Districts</button>
+              <button type="button" class="seg-btn" data-map-side-tab="regions">Regions</button>
+            </div>
+          </div>
+          <div class="rank-list" id="map-rank-list"></div>
+        </div>
+        <div id="map-state-detail" hidden></div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="mini-footer">
+    <div class="container mini-footer-inner">
+      <span>Built by <strong>Diya Bajaj</strong> (<a href="https://github.com/Diyu04/india-macro-upi" target="_blank" rel="noopener noreferrer">@Diyu04</a>)</span>
+      <span>100% Real Official Data · NPCI · World Bank · RBI</span>
+    </div>
+  </footer>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <a href="./index.html" class="dock-btn"><i data-lucide="activity"></i><span>Pulse</span></a>
+    <a href="./map.html" class="dock-btn active" aria-current="page"><i data-lucide="map"></i><span>Map</span></a>
+    <a href="./ecosystem.html" class="dock-btn"><i data-lucide="layers"></i><span>Apps</span></a>
+    <a href="./macro.html" class="dock-btn"><i data-lucide="bar-chart-3"></i><span>Macro</span></a>
+    <a href="./analyst.html" class="dock-btn"><i data-lucide="sparkles"></i><span>AI</span></a>
+  </nav>
+</body>
+</html>

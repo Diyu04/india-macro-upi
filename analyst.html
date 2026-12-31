@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Macro Analyst &amp; Open Data — India Macro &amp; UPI Pulse</title>
+  <meta name="description" content="Grounded Zero-Key AI Macro Analyst + optional Google Gemini BYOK mode and official NPCI/World Bank/RBI open-data downloads." />
+  <script>
+    (function () {
+      var t = localStorage.getItem("india_macro_theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body data-page="analyst">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="glass-nav">
+    <div class="container nav-inner">
+      <a href="./index.html" class="brand-lockup">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">India Macro <em>&amp; UPI Pulse</em></span>
+      </a>
+
+      <nav class="app-tabs" aria-label="Pages">
+        <a href="./index.html" class="app-tab"><i data-lucide="activity"></i><span>Pulse</span></a>
+        <a href="./map.html" class="app-tab"><i data-lucide="map"></i><span>India Map</span></a>
+        <a href="./ecosystem.html" class="app-tab"><i data-lucide="layers"></i><span>Ecosystem</span></a>
+        <a href="./macro.html" class="app-tab"><i data-lucide="bar-chart-3"></i><span>Macro</span></a>
+        <a href="./analyst.html" class="app-tab active" aria-current="page"><i data-lucide="sparkles"></i><span>AI Desk</span></a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="live-pill" title="Official NPCI Nov 2026 pace: 823.83M txns/day">
+          <span class="pulse-dot"></span>
+          <span>9,535/sec</span>
+        </div>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch theme" title="Switch theme">
+          <i data-lucide="sun" class="theme-icon-sun"></i>
+          <i data-lucide="moon" class="theme-icon-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container app-main">
+    <div class="view-bar">
+      <div>
+        <span class="section-eyebrow">GROUNDED RESEARCH TERMINAL</span>
+        <h2>AI Macro Analyst</h2>
+      </div>
+      <span class="status-pill" id="analyst-mode-status">
+        <i data-lucide="shield-check"></i> Zero-Key Local
+      </span>
+    </div>
+
+    <div class="glass-card analyst-card">
+      <form id="analyst-form" class="analyst-form">
+        <div class="input-shell">
+          <i data-lucide="terminal" class="input-icon"></i>
+          <input
+            type="text"
+            id="analyst-input"
+            placeholder="Ask about any month, state, GDP, inflation, or UPI app..."
+            aria-label="Ask the AI Macro Analyst"
+          />
+        </div>
+        <button type="submit" class="glow-btn"><i data-lucide="sparkles"></i> Ask</button>
+      </form>
+
+      <div class="chips-row" id="analyst-chips"></div>
+      <div class="analyst-output" id="analyst-output" aria-live="polite"></div>
+
+      <details class="byok-drawer">
+        <summary><i data-lucide="key-round"></i> Optional: Connect Free Google Gemini API Key (Browser-Only)</summary>
+        <p class="byok-note">Stored only in browser <code>sessionStorage</code>; sent directly to Google Gemini with our verified dataset digest.</p>
+        <div class="byok-controls">
+          <input type="password" id="gemini-key-input" placeholder="Paste free Gemini API key (AIza...)" autocomplete="off" />
+          <button type="button" class="seg-btn active" id="save-gemini-key">Enable</button>
+          <button type="button" class="seg-btn" id="clear-gemini-key">Clear</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="glass-card sources-card">
+      <div class="sources-head">
+        <div>
+          <span class="section-eyebrow">VERIFIED OFFICIAL SOURCES</span>
+          <h3>Open Data Downloads &amp; Citations</h3>
+        </div>
+        <div class="download-row">
+          <a href="./data/npci-upi-monthly.csv" download><i data-lucide="download"></i> Monthly CSV</a>
+          <a href="./data/npci-upi-states.csv" download><i data-lucide="map-pin"></i> States CSV</a>
+          <a href="./data/worldbank-india-macro.csv" download><i data-lucide="download"></i> Macro CSV</a>
+          <a href="./data/india-macro-upi.json" download><i data-lucide="file-json"></i> JSON</a>
+        </div>
+      </div>
+      <ul class="sources-list" id="sources-list"></ul>
+    </div>
+  </main>
+
+  <footer class="mini-footer">
+    <div class="container mini-footer-inner">
+      <span>Built by <strong>Diya Bajaj</strong> (<a href="https://github.com/Diyu04/india-macro-upi" target="_blank" rel="noopener noreferrer">@Diyu04</a>)</span>
+      <span>100% Real Official Data · NPCI · World Bank · RBI</span>
+    </div>
+  </footer>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <a href="./index.html" class="dock-btn"><i data-lucide="activity"></i><span>Pulse</span></a>
+    <a href="./map.html" class="dock-btn"><i data-lucide="map"></i><span>Map</span></a>
+    <a href="./ecosystem.html" class="dock-btn"><i data-lucide="layers"></i><span>Apps</span></a>
+    <a href="./macro.html" class="dock-btn"><i data-lucide="bar-chart-3"></i><span>Macro</span></a>
+    <a href="./analyst.html" class="dock-btn active" aria-current="page"><i data-lucide="sparkles"></i><span>AI</span></a>
+  </nav>
+</body>
+</html>

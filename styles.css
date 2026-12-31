@@ -175,6 +175,7 @@ body {
 
 .app-tab {
   appearance: none;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -650,6 +651,7 @@ body {
 
 .jump-card {
   appearance: none;
+  text-decoration: none;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -870,6 +872,7 @@ body {
 
 .dock-btn {
   appearance: none;
+  text-decoration: none;
   border: none;
   background: transparent;
   color: var(--text-muted);

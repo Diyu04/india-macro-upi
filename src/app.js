@@ -24,8 +24,6 @@ import {
   renderTimelineChart,
 } from "./charts.js";
 
-const VALID_ROUTES = ["pulse", "map", "ecosystem", "macro", "analyst"];
-
 const STARTER_QUESTIONS = [
   "How big is UPI compared to India's GDP?",
   "Which Indian states and districts lead UPI?",
@@ -38,8 +36,8 @@ const STARTER_QUESTIONS = [
 const state = {
   dataset: null,
   indiaGeo: null,
-  route: "pulse",
-  theme: "dark",
+  page: document.body.dataset.page || "pulse",
+  theme: document.documentElement.getAttribute("data-theme") || "dark",
   timelineMetric: "volume",
   timelineLog: false,
   timelineStartPct: 0,
@@ -63,69 +61,26 @@ function hydrateIcons() {
 }
 
 function resizeVisibleCharts() {
-  const activeView = document.querySelector(`.page-view[data-view="${state.route}"]`);
-  if (!activeView || !window.echarts) return;
-  activeView.querySelectorAll(".echarts-box, .gauge-canvas, .kpi-spark").forEach((el) => {
+  if (!window.echarts) return;
+  document.querySelectorAll(".echarts-box, .gauge-canvas, .kpi-spark").forEach((el) => {
     const inst = window.echarts.getInstanceByDom(el);
     if (inst) inst.resize();
   });
 }
 
-function renderActiveRouteCharts() {
+function renderActivePageCharts() {
   if (!state.dataset) return;
-  if (state.route === "pulse") {
+  if (state.page === "pulse") {
     renderHeroBento(state.dataset);
     drawTimeline();
-  } else if (state.route === "map") {
+  } else if (state.page === "map") {
     drawIndiaMapSection();
-  } else if (state.route === "ecosystem") {
+  } else if (state.page === "ecosystem") {
     drawEcosystemCharts();
-  } else if (state.route === "macro") {
+  } else if (state.page === "macro") {
     drawMacroCharts();
   }
   window.requestAnimationFrame(resizeVisibleCharts);
-}
-
-function navigateTo(route, updateHash = true) {
-  const target = VALID_ROUTES.includes(route) ? route : "pulse";
-  state.route = target;
-
-  document.querySelectorAll(".page-view").forEach((sec) => {
-    const match = sec.dataset.view === target;
-    sec.hidden = !match;
-    sec.classList.toggle("active", match);
-  });
-
-  document.querySelectorAll(".app-tab, .dock-btn").forEach((btn) => {
-    const match = btn.dataset.route === target;
-    btn.classList.toggle("active", match);
-    btn.setAttribute("aria-selected", match ? "true" : "false");
-  });
-
-  if (updateHash && window.location.hash !== `#${target}`) {
-    window.history.pushState(null, "", `#${target}`);
-  }
-
-  window.scrollTo({ top: 0, behavior: "instant" });
-  renderActiveRouteCharts();
-}
-
-function setupRouter() {
-  document.querySelectorAll("[data-route]").forEach((el) => {
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      navigateTo(el.dataset.route, true);
-    });
-  });
-
-  window.addEventListener("hashchange", () => {
-    const hashRoute = window.location.hash.replace(/^#/, "");
-    navigateTo(hashRoute || "pulse", false);
-  });
-
-  const initialHash = window.location.hash.replace(/^#/, "");
-  const initialRoute = VALID_ROUTES.includes(initialHash) ? initialHash : "pulse";
-  navigateTo(initialRoute, false);
 }
 
 function startLiveTicker(latest) {
@@ -813,26 +768,37 @@ function setupAnalyst(dataset) {
 }
 
 function renderSources(dataset) {
-  $("sources-list").innerHTML = dataset.metadata.sources
-    .map(
-      (s) => `
-      <li>
-        <a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.name}</a>
-        <span class="source-cov">${s.coverage}</span>
-      </li>
-    `
-    )
-    .join("");
+  const listEl = $("sources-list");
+  if (listEl) {
+    listEl.innerHTML = dataset.metadata.sources
+      .map(
+        (s) => `
+        <li>
+          <a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.name}</a>
+          <span class="source-cov">${s.coverage}</span>
+        </li>
+      `
+      )
+      .join("");
+  }
 
-  const cov = dataset.metadata.coverage;
-  $("masthead-coverage").textContent = `NPCI ${cov.upi_months_count} mos · ${cov.states_count} States · World Bank · RBI ${cov.rbi_rates_as_of}`;
+  const covEl = $("masthead-coverage");
+  if (covEl) {
+    const cov = dataset.metadata.coverage;
+    covEl.textContent = `NPCI ${cov.upi_months_count} mos · ${cov.states_count} States · World Bank · RBI ${cov.rbi_rates_as_of}`;
+  }
 }
 
 function setupThemeToggle() {
   $("theme-toggle").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", state.theme);
-    renderActiveRouteCharts();
+    try {
+      window.localStorage.setItem("india_macro_theme", state.theme);
+    } catch (_e) {
+      // Ignore storage restrictions
+    }
+    renderActivePageCharts();
   });
 }
 
@@ -846,27 +812,43 @@ function setupResizeHandler() {
 
 async function init() {
   try {
-    const [dataResp, geoResp] = await Promise.all([
-      fetch("./data/india-macro-upi.json"),
-      fetch("./data/india-states.geojson"),
-    ]);
-    if (!dataResp.ok) throw new Error(`Dataset HTTP ${dataResp.status}`);
-    if (!geoResp.ok) throw new Error(`GeoJSON HTTP ${geoResp.status}`);
-    const [dataset, indiaGeo] = await Promise.all([dataResp.json(), geoResp.json()]);
-    state.dataset = dataset;
-    state.indiaGeo = indiaGeo;
+    const fetches = [fetch("./data/india-macro-upi.json")];
+    if (state.page === "map") {
+      fetches.push(fetch("./data/india-states.geojson"));
+    }
 
-    renderSources(dataset);
-    startLiveTicker(dataset.upi_monthly[dataset.upi_monthly.length - 1]);
-    setupTimelineControls(dataset);
-    setupComparisonCalculator(dataset);
-    setupIndiaMapControls();
-    setupEcosystemControls();
-    setupMacroSection(dataset);
-    setupAnalyst(dataset);
+    const responses = await Promise.all(fetches);
+    if (!responses[0].ok) throw new Error(`Dataset HTTP ${responses[0].status}`);
+    state.dataset = await responses[0].json();
+
+    if (state.page === "map") {
+      if (!responses[1].ok) throw new Error(`GeoJSON HTTP ${responses[1].status}`);
+      state.indiaGeo = await responses[1].json();
+    }
+
+    renderSources(state.dataset);
+
+    if (state.page === "pulse") {
+      renderHeroBento(state.dataset);
+      startLiveTicker(state.dataset.upi_monthly[state.dataset.upi_monthly.length - 1]);
+      setupTimelineControls(state.dataset);
+      drawTimeline();
+      setupComparisonCalculator(state.dataset);
+    } else if (state.page === "map") {
+      setupIndiaMapControls();
+      drawIndiaMapSection();
+    } else if (state.page === "ecosystem") {
+      setupEcosystemControls();
+      drawEcosystemCharts();
+    } else if (state.page === "macro") {
+      setupMacroSection(state.dataset);
+      drawMacroCharts();
+    } else if (state.page === "analyst") {
+      setupAnalyst(state.dataset);
+    }
+
     setupThemeToggle();
     setupResizeHandler();
-    setupRouter();
     hydrateIcons();
   } catch (err) {
     document.body.insertAdjacentHTML(
