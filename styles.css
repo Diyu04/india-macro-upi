@@ -77,6 +77,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -806,6 +810,190 @@ body {
 
 .echarts-med {
   height: 360px;
+}
+
+.echarts-map {
+  height: 520px;
+}
+
+/* India Regional Map Layout */
+.map-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.map-canvas-card,
+.map-side-card {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+.map-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  min-height: 32px;
+}
+
+.map-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.map-hint svg {
+  width: 14px;
+  height: 14px;
+  color: var(--saffron);
+}
+
+.subtle-reset {
+  background: var(--saffron-soft) !important;
+  color: var(--saffron) !important;
+  border-color: rgba(249, 115, 22, 0.35) !important;
+}
+
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.rank-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.rank-row.clickable {
+  cursor: pointer;
+}
+
+.rank-row.clickable:hover {
+  border-color: var(--saffron);
+  transform: translateX(2px);
+}
+
+.rank-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.rank-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.rank-idx {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--saffron);
+  min-width: 22px;
+}
+
+.rank-subtag {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.rank-nums {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.rank-nums span {
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+.rank-bar-bg {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  overflow: hidden;
+}
+
+.rank-bar-fg {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--emerald), var(--saffron));
+}
+
+/* State Deep-Dive Panel */
+.state-dive-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.state-dive-head h3 {
+  margin: 4px 0 2px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.state-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.state-kpi-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+}
+
+.state-kpi-box span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.state-kpi-box strong {
+  font-family: var(--font-mono);
+  font-size: 1.18rem;
+  color: var(--text-primary);
+}
+
+.state-dist-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--saffron);
+  margin: 0 0 10px;
 }
 
 /* Calculator */
@@ -1693,7 +1881,8 @@ body {
 @media (max-width: 1080px) {
   .hero-top,
   .bento-hero,
-  .split-grid {
+  .split-grid,
+  .map-layout {
     grid-template-columns: 1fr;
   }
   .rbi-grid {
@@ -1735,5 +1924,8 @@ body {
   }
   .echarts-med {
     height: 310px;
+  }
+  .echarts-map {
+    height: 390px;
   }
 }

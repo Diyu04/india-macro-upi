@@ -16,6 +16,9 @@ import { answerLocally, buildGeminiContextDigest } from "../src/analyst.js";
 const dataset = JSON.parse(
   readFileSync(new URL("../data/india-macro-upi.json", import.meta.url), "utf8")
 );
+const indiaGeo = JSON.parse(
+  readFileSync(new URL("../data/india-states.geojson", import.meta.url), "utf8")
+);
 
 describe("Official Dataset Integrity (NPCI + World Bank + RBI)", () => {
   it("contains 128 consecutive NPCI monthly observations from 2016-04 to 2026-11 with zero gaps", () => {
@@ -85,6 +88,28 @@ describe("Official Dataset Integrity (NPCI + World Bank + RBI)", () => {
     assert.ok(repo >= 3 && repo <= 10, `RBI repo rate out of expected range: ${repo}`);
     assert.equal(dataset.ecosystem.top_apps.length, 10);
     assert.equal(dataset.ecosystem.top_banks.length, 10);
+  });
+
+  it("matches all 36 NPCI states/UTs 1-to-1 with India GeoJSON features and validates districts/regions", () => {
+    assert.equal(dataset.states.states_count, 36);
+    assert.equal(dataset.states.list.length, 36);
+    assert.equal(indiaGeo.features.length, 36);
+
+    const geoNames = new Set(indiaGeo.features.map((f) => f.properties.name));
+    for (const s of dataset.states.list) {
+      assert.ok(geoNames.has(s.state), `State ${s.state} missing from India GeoJSON`);
+      assert.ok(s.volume_mn > 0 && s.value_cr > 0);
+      const recomputed = computeAvgTicketInr(s.value_cr, s.volume_mn);
+      assert.ok(
+        Math.abs(recomputed - s.avg_ticket_inr) / s.avg_ticket_inr < 0.005,
+        `Ticket mismatch for ${s.state}: ${recomputed} vs ${s.avg_ticket_inr}`
+      );
+    }
+
+    assert.equal(dataset.states.list[0].state, "Maharashtra");
+    assert.match(dataset.states.top_districts[0].district, /Bengaluru/i);
+    const regionPctSum = dataset.states.regions.reduce((acc, r) => acc + r.mapped_share_pct, 0);
+    assert.ok(Math.abs(regionPctSum - 100) < 0.2, `Region shares should sum to ~100%, got ${regionPctSum}`);
   });
 });
 
@@ -166,6 +191,14 @@ describe("Grounded AI Macro Analyst (Zero-Key Local Mode)", () => {
     const cpi = answerLocally("What happened to CPI inflation?", dataset);
     assert.match(cpi.answer, /2\.40%/);
     assert.match(cpi.answer, /6\.70%/);
+
+    const statesQ = answerLocally("Which Indian states and districts lead UPI?", dataset);
+    assert.match(statesQ.answer, /Maharashtra/);
+    assert.match(statesQ.answer, /Bengaluru/i);
+
+    const stateCmp = answerLocally("Compare Maharashtra and Karnataka UPI", dataset);
+    assert.match(stateCmp.title, /Maharashtra vs Karnataka/);
+    assert.match(stateCmp.answer, /2,534\.34M|2,534\.3/);
   });
 
   it("builds a valid compact JSON context digest for optional Gemini BYOK mode", () => {

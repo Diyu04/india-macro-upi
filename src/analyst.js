@@ -176,6 +176,69 @@ export function answerLocally(question, dataset) {
     };
   }
 
+  // 4b. Statewise / Districtwise / Regional UPI geography queries
+  if (dataset.states && Array.isArray(dataset.states.list)) {
+    const matchedStates = dataset.states.list.filter((s) =>
+      q.includes(s.state.toLowerCase())
+    );
+    if (matchedStates.length >= 2) {
+      const [sA, sB] = matchedStates.sort((a, b) => a.rank - b.rank);
+      const ratio = (sA.volume_mn / sB.volume_mn).toFixed(2);
+      return {
+        mode: "local",
+        title: `State UPI Comparison: ${sA.state} vs ${sB.state} (${dataset.states.month})`,
+        answer:
+          `In ${dataset.states.month}, #${sA.rank} ${sA.state} processed ${sA.volume_mn.toLocaleString("en-IN")}M transactions (${sA.volume_share_pct}% of India, ₹${Math.round(sA.value_cr).toLocaleString("en-IN")} Cr, avg ticket ₹${Math.round(sA.avg_ticket_inr).toLocaleString("en-IN")}), which is ${ratio}× #${sB.rank} ${sB.state}'s ${sB.volume_mn.toLocaleString("en-IN")}M transactions (${sB.volume_share_pct}%, ₹${Math.round(sB.value_cr).toLocaleString("en-IN")} Cr, avg ticket ₹${Math.round(sB.avg_ticket_inr).toLocaleString("en-IN")}).`,
+        metrics: [
+          { label: `${sA.state} Vol`, value: `${sA.volume_mn.toFixed(1)} Mn` },
+          { label: `${sB.state} Vol`, value: `${sB.volume_mn.toFixed(1)} Mn` },
+          { label: `${sA.state} Ticket`, value: `₹${Math.round(sA.avg_ticket_inr).toLocaleString("en-IN")}` },
+          { label: `${sB.state} Ticket`, value: `₹${Math.round(sB.avg_ticket_inr).toLocaleString("en-IN")}` },
+        ],
+        sources: [`NPCI UPI Statewise & District Statistics (${dataset.states.month})`],
+      };
+    }
+
+    if (matchedStates.length === 1) {
+      const st = matchedStates[0];
+      const topD = st.top_districts.slice(0, 3).map((d) => `${d.district} (${d.volume_mn.toFixed(1)}M)`).join(", ");
+      return {
+        mode: "local",
+        title: `State UPI Profile: ${st.state} (#${st.rank} in India)`,
+        answer:
+          `In ${dataset.states.month}, ${st.state} (${st.region} India) ranked #${st.rank} nationwide with ${st.volume_mn.toLocaleString("en-IN")}M UPI transactions (${st.volume_share_pct}% of India's total volume) worth ₹${Math.round(st.value_cr).toLocaleString("en-IN")} crore and an average ticket size of ₹${Math.round(st.avg_ticket_inr).toLocaleString("en-IN")}.` +
+          (topD ? ` Top districts in ${st.state}: ${topD}.` : ""),
+        metrics: [
+          { label: "National Rank", value: `#${st.rank} of 36` },
+          { label: "Monthly Volume", value: `${st.volume_mn.toFixed(1)} Mn` },
+          { label: "Monthly Value", value: formatIndianCrore(st.value_cr) },
+          { label: "Avg Ticket", value: `₹${Math.round(st.avg_ticket_inr).toLocaleString("en-IN")}` },
+        ],
+        sources: [`NPCI UPI Statewise & District Statistics (${dataset.states.month})`],
+      };
+    }
+
+    if (/\b(states?|districts?|regions?|regional|map|geograph\w*|bengaluru|bangalore|mumbai|pune|hyderabad|chennai)\b/.test(q)) {
+      const topSt = dataset.states.list.slice(0, 5);
+      const topDist = dataset.states.top_districts.slice(0, 3);
+      const topReg = dataset.states.regions.slice(0, 2);
+      const swShare = (topReg[0].mapped_share_pct + topReg[1].mapped_share_pct).toFixed(1);
+      return {
+        mode: "local",
+        title: `India's Regional & State UPI Leaders (${dataset.states.month})`,
+        answer:
+          `Across NPCI's ${dataset.states.states_count}-state & ${dataset.states.districts_mapped}-district ledger (${dataset.states.month}), ${topSt[0].state} leads with ${topSt[0].volume_mn.toLocaleString("en-IN")}M transactions (${topSt[0].volume_share_pct}% of India), followed by ${topSt[1].state} (${topSt[1].volume_mn.toLocaleString("en-IN")}M), ${topSt[2].state} (${topSt[2].volume_mn.toLocaleString("en-IN")}M), ${topSt[3].state} (${topSt[3].volume_mn.toLocaleString("en-IN")}M), and ${topSt[4].state} (${topSt[4].volume_mn.toLocaleString("en-IN")}M). At the district level, ${topDist[0].district} (${topDist[0].volume_mn.toFixed(1)}M) edges out ${topDist[1].district} (${topDist[1].volume_mn.toFixed(1)}M) and ${topDist[2].district} (${topDist[2].volume_mn.toFixed(1)}M). Regionally, ${topReg[0].region} (${topReg[0].mapped_share_pct}%) and ${topReg[1].region} (${topReg[1].mapped_share_pct}%) generate ${swShare}% of mapped state volume.`,
+        metrics: [
+          { label: `#1 State (${topSt[0].state})`, value: `${topSt[0].volume_mn.toFixed(0)} Mn` },
+          { label: `#1 District`, value: `${topDist[0].district.split(" ")[0]} ${topDist[0].volume_mn.toFixed(0)}M` },
+          { label: "South + West Share", value: `${swShare}% mapped` },
+          { label: "Districts Mapped", value: `${dataset.states.districts_mapped}` },
+        ],
+        sources: [`NPCI UPI Statewise & District Statistics (${dataset.states.month})`],
+      };
+    }
+  }
+
   // 5. RBI repo rate / monetary policy / interest rates
   if (/\b(rbi|repo|rates?|monetary|crr|slr|credit|sdf|msf)\b/.test(q)) {
     const repo = rbi.rates.policy_repo_rate_pct;
@@ -350,6 +413,11 @@ export function buildGeminiContextDigest(dataset) {
     annual: annualCompact,
     top_apps_nov2026: dataset.ecosystem.top_apps.slice(0, 6),
     top_banks_nov2026: dataset.ecosystem.top_banks.slice(0, 5),
+    top_states_nov2026: dataset.states ? dataset.states.list.slice(0, 10).map((s) => ({
+      rank: s.rank, state: s.state, region: s.region, volume_mn: s.volume_mn, value_cr: s.value_cr, avg_ticket_inr: s.avg_ticket_inr,
+    })) : [],
+    top_districts_nov2026: dataset.states ? dataset.states.top_districts.slice(0, 5) : [],
+    regions_nov2026: dataset.states ? dataset.states.regions : [],
     p2p_p2m_trend: dataset.ecosystem.p2p_p2m.filter((p) => p.ym.endsWith("-11")),
     rbi_rates: dataset.rbi_snapshot,
   });

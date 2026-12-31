@@ -1,0 +1,37 @@
+rank,state,region,volume_mn,value_cr,volume_share_pct,value_share_pct,avg_ticket_inr,district_count
+1,Maharashtra,West,2534.34,292633.45,10.25,9.4,1154.67,36
+2,Uttar Pradesh,North,1460.93,186358.43,5.91,5.99,1275.62,75
+3,Karnataka,South,1274.84,174550.37,5.16,5.61,1369.19,31
+4,Tamil Nadu,South,974.11,148101.62,3.94,4.76,1520.38,38
+5,Telangana,South,973.2,147016.36,3.94,4.72,1510.65,33
+6,Andhra Pradesh,South,660.92,106549.74,2.67,3.42,1612.14,26
+7,Bihar,East,623.46,80203.11,2.52,2.58,1286.42,38
+8,Rajasthan,West,616.94,91931.85,2.5,2.95,1490.14,41
+9,Gujarat,West,607.34,92197.34,2.46,2.96,1518.04,33
+10,Delhi,North,573.38,76754.37,2.32,2.47,1338.62,12
+11,West Bengal,East,565.5,75426.29,2.29,2.42,1333.79,23
+12,Madhya Pradesh,Central,531.59,69464.13,2.15,2.23,1306.73,55
+13,Kerala,South,525.79,70335.04,2.13,2.26,1337.7,14
+14,Haryana,North,470.43,69437.07,1.9,2.23,1476.03,22
+15,Odisha,East,346.15,41525.45,1.4,1.33,1199.62,30
+16,Assam,Northeast,280.1,27526.96,1.13,0.88,982.76,35
+17,Punjab,North,262.93,47448.97,1.06,1.52,1804.66,23
+18,Jharkhand,East,223.89,28022.35,0.91,0.9,1251.59,24
+19,Chhattisgarh,Central,169.0,20668.82,0.68,0.66,1222.99,33
+20,Uttarakhand,North,138.49,17925.71,0.56,0.58,1294.36,13
+21,Jammu and Kashmir,North,107.09,14630.11,0.43,0.47,1366.18,22
+22,Himachal Pradesh,North,70.07,9591.74,0.28,0.31,1368.94,12
+23,Goa,West,41.51,6181.47,0.17,0.2,1489.31,3
+24,Chandigarh,North,29.4,3854.85,0.12,0.12,1311.33,1
+25,Arunachal Pradesh,Northeast,27.26,3490.38,0.11,0.11,1280.42,27
+26,Puducherry,South,22.62,3124.64,0.09,0.1,1381.23,2
+27,Meghalaya,Northeast,21.6,2561.97,0.09,0.08,1186.22,12
+28,Tripura,Northeast,20.12,2471.48,0.08,0.08,1228.29,8
+29,Manipur,Northeast,20.07,3695.96,0.08,0.12,1841.35,16
+30,Mizoram,Northeast,17.16,2282.34,0.07,0.07,1330.24,11
+31,Nagaland,Northeast,16.37,2266.1,0.07,0.07,1384.25,16
+32,Dadra and Nagar Haveli and Daman and Diu,West,12.48,1391.93,0.05,0.04,1115.33,3
+33,Sikkim,Northeast,9.76,1344.85,0.04,0.04,1378.16,6
+34,Andaman and Nicobar Islands,South,4.97,763.01,0.02,0.02,1534.23,3
+35,Ladakh,North,3.84,692.57,0.02,0.02,1802.53,2
+36,Lakshadweep,South,0.8,89.57,0.0,0.0,1118.04,1

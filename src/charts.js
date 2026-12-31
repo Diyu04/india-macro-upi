@@ -808,3 +808,152 @@ export function renderDigitalShareChart(el, rows, mode = "gdp", theme = "dark") 
   );
   return chart;
 }
+
+let indiaMapRegistered = false;
+
+export function renderIndiaMap(
+  el,
+  geoJson,
+  statesList,
+  { metric = "volume", selectedState = null, theme = "dark", onSelectState = null } = {}
+) {
+  const t = getThemeTokens(theme);
+  if (!indiaMapRegistered && geoJson) {
+    window.echarts.registerMap("india", geoJson);
+    indiaMapRegistered = true;
+  }
+
+  const chart = getOrCreateChart(el);
+
+  const metricCfg = {
+    volume: {
+      title: "Monthly Volume (Mn)",
+      getVal: (s) => s.volume_mn,
+      min: 0,
+      max: 2600,
+      colors: t.isLight
+        ? ["#e2e8f0", "#a7f3d0", "#34d399", "#059669", "#ea580c"]
+        : ["#0f1b33", "#115e59", "#10b981", "#f59e0b", "#f97316"],
+    },
+    value: {
+      title: "Monthly Value (₹ Cr)",
+      getVal: (s) => s.value_cr,
+      min: 0,
+      max: 300000,
+      colors: t.isLight
+        ? ["#e2e8f0", "#bae6fd", "#38bdf8", "#0284c7", "#4f46e5"]
+        : ["#0f1b33", "#0c4a6e", "#0284c7", "#38bdf8", "#818cf8"],
+    },
+    ticket: {
+      title: "Avg Ticket Size (₹)",
+      getVal: (s) => s.avg_ticket_inr,
+      min: 950,
+      max: 1850,
+      colors: t.isLight
+        ? ["#d1fae5", "#fde68a", "#fb923c", "#ea580c", "#be123c"]
+        : ["#134e4a", "#0f766e", "#f59e0b", "#f97316", "#f43f5e"],
+    },
+  };
+
+  const cfg = metricCfg[metric] || metricCfg.volume;
+
+  const seriesData = statesList.map((s) => {
+    const isSelected = selectedState === s.state;
+    return {
+      name: s.state,
+      value: cfg.getVal(s),
+      raw: s,
+      itemStyle: isSelected
+        ? {
+            borderColor: "#ffffff",
+            borderWidth: 2.2,
+            shadowColor: "rgba(249, 115, 22, 0.75)",
+            shadowBlur: 14,
+          }
+        : undefined,
+    };
+  });
+
+  chart.setOption(
+    {
+      animationDurationUpdate: 450,
+      tooltip: {
+        ...baseTooltip(t, "item"),
+        formatter: (params) => {
+          const s = params.data?.raw;
+          if (!s) return `<strong>${params.name}</strong><br/>No mapped data`;
+          const topDist = s.top_districts?.[0];
+          return (
+            `<div style="min-width:190px">` +
+            `<div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:4px">` +
+            `<strong style="font-size:13px;color:#fff">${s.state}</strong>` +
+            `<span style="color:#f97316;font-weight:700">#${s.rank}</span>` +
+            `</div>` +
+            `Region: <span style="color:#94a3b8">${s.region}</span><br/>` +
+            `Volume: <strong style="color:#10b981">${s.volume_mn.toLocaleString("en-IN")} Mn</strong> (${s.volume_share_pct}%)<br/>` +
+            `Value: <strong style="color:#38bdf8">₹${Math.round(s.value_cr).toLocaleString("en-IN")} Cr</strong><br/>` +
+            `Avg Ticket: <strong style="color:#f97316">₹${Math.round(s.avg_ticket_inr).toLocaleString("en-IN")}</strong>` +
+            (topDist
+              ? `<br/><span style="color:#94a3b8;font-size:11px">#1 District: ${topDist.district} (${topDist.volume_mn.toFixed(1)}M)</span>`
+              : "") +
+            `<div style="color:#94a3b8;font-size:10.5px;margin-top:5px">Click state to inspect districts</div>` +
+            `</div>`
+          );
+        },
+      },
+      visualMap: {
+        type: "continuous",
+        min: cfg.min,
+        max: cfg.max,
+        left: 14,
+        bottom: 14,
+        orient: "horizontal",
+        itemWidth: 12,
+        itemHeight: 130,
+        text: ["High", "Low"],
+        textStyle: { color: t.muted, fontSize: 11, fontFamily: "'JetBrains Mono', monospace" },
+        inRange: { color: cfg.colors },
+        calculable: false,
+      },
+      series: [
+        {
+          name: cfg.title,
+          type: "map",
+          map: "india",
+          roam: false,
+          layoutCenter: ["50%", "48%"],
+          layoutSize: "96%",
+          selectedMode: false,
+          itemStyle: {
+            borderColor: t.isLight ? "rgba(15, 23, 42, 0.3)" : "rgba(148, 163, 184, 0.38)",
+            borderWidth: 0.85,
+            areaColor: t.isLight ? "#e2e8f0" : "#0f172a",
+          },
+          emphasis: {
+            label: { show: false },
+            itemStyle: {
+              areaColor: "#fbbf24",
+              borderColor: "#ffffff",
+              borderWidth: 1.6,
+              shadowColor: "rgba(251, 191, 36, 0.45)",
+              shadowBlur: 12,
+            },
+          },
+          data: seriesData,
+        },
+      ],
+    },
+    true
+  );
+
+  chart.off("click");
+  if (onSelectState) {
+    chart.on("click", (params) => {
+      if (params?.name) {
+        onSelectState(params.name);
+      }
+    });
+  }
+
+  return chart;
+}

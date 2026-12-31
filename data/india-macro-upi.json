@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at_utc": "2026-12-31T11:02:51Z",
+    "generated_at_utc": "2026-12-31T11:48:56Z",
     "coverage": {
       "upi_monthly_start": "2016-04",
       "upi_monthly_end": "2026-11",
@@ -8,30 +8,32 @@
       "macro_start_year": 2015,
       "macro_end_year": 2025,
       "ecosystem_snapshot": "Nov 2026",
+      "states_count": 36,
+      "districts_mapped": 780,
       "rbi_rates_as_of": "Dec 25, 2026"
     },
     "sources": [
       {
         "id": "npci_upi_monthly",
-        "name": "National Payments Corporation of India (NPCI) \u2014 UPI Product Statistics",
+        "name": "National Payments Corporation of India (NPCI): UPI Product Statistics",
         "url": "https://www.npci.org.in/product/upi/product-statistics",
-        "coverage": "Apr 2016 \u2013 Nov 2026 (128 monthly observations)"
+        "coverage": "Apr 2016 to Nov 2026 (128 monthly observations)"
       },
       {
         "id": "npci_upi_ecosystem",
-        "name": "National Payments Corporation of India (NPCI) \u2014 UPI Ecosystem Statistics (Apps, Banks, P2P/P2M)",
+        "name": "National Payments Corporation of India (NPCI): UPI Ecosystem & State/District Statistics",
         "url": "https://www.npci.org.in/product/ecosystem-statistics/upi",
-        "coverage": "Nov 2026 snapshot & P2P/P2M history"
+        "coverage": "Nov 2026 snapshot (36 States/UTs, 780 districts, Apps, Banks, P2P/P2M)"
       },
       {
         "id": "world_bank_india",
         "name": "World Bank Open Data API v2 (India WDI: MoSPI National Accounts, IMF IFS CPI, ITU, Global Findex)",
         "url": "https://api.worldbank.org/v2/country/IND",
-        "coverage": "2015 \u2013 2025 (World Bank update: 2026-12-16)"
+        "coverage": "2015 to 2025 (World Bank update: 2026-12-16)"
       },
       {
         "id": "rbi_nsdp",
-        "name": "Reserve Bank of India (RBI) \u2014 National Summary Data Page (Weekly Statistical Supplement)",
+        "name": "Reserve Bank of India (RBI): National Summary Data Page (Weekly Statistical Supplement)",
         "url": "https://www.rbi.org.in/Scripts/BS_NSDPDisplay.aspx?param=4",
         "coverage": "As of Dec 25, 2026"
       }
@@ -2765,6 +2767,2190 @@
         "p2m_value_share_pct": 30.85,
         "p2p_avg_ticket_inr": 2331.34,
         "p2m_avg_ticket_inr": 620.3
+      }
+    ]
+  },
+  "states": {
+    "month": "Nov 2026",
+    "ym": "2026-11",
+    "states_count": 36,
+    "districts_mapped": 780,
+    "mapped_volume_mn": 14238.45,
+    "mapped_value_cr": 1922510.4,
+    "mapped_volume_pct_of_national": 57.61,
+    "list": [
+      {
+        "state": "Maharashtra",
+        "region": "West",
+        "volume_mn": 2534.34,
+        "value_cr": 292633.45,
+        "volume_share_pct": 10.25,
+        "value_share_pct": 9.4,
+        "avg_ticket_inr": 1154.67,
+        "rank": 1,
+        "district_count": 36,
+        "top_districts": [
+          {
+            "district": "Mumbai Suburban",
+            "state": "Maharashtra",
+            "volume_mn": 668.36,
+            "value_cr": 67083.26,
+            "volume_share_pct": 2.7,
+            "avg_ticket_inr": 1003.69
+          },
+          {
+            "district": "Pune",
+            "state": "Maharashtra",
+            "volume_mn": 427.47,
+            "value_cr": 51007.11,
+            "volume_share_pct": 1.73,
+            "avg_ticket_inr": 1193.24
+          },
+          {
+            "district": "Mumbai",
+            "state": "Maharashtra",
+            "volume_mn": 328.08,
+            "value_cr": 25561.73,
+            "volume_share_pct": 1.33,
+            "avg_ticket_inr": 779.13
+          },
+          {
+            "district": "Thane",
+            "state": "Maharashtra",
+            "volume_mn": 268.29,
+            "value_cr": 31845.52,
+            "volume_share_pct": 1.09,
+            "avg_ticket_inr": 1186.96
+          },
+          {
+            "district": "Raigad",
+            "state": "Maharashtra",
+            "volume_mn": 80.12,
+            "value_cr": 9715.86,
+            "volume_share_pct": 0.32,
+            "avg_ticket_inr": 1212.63
+          },
+          {
+            "district": "Nagpur",
+            "state": "Maharashtra",
+            "volume_mn": 75.16,
+            "value_cr": 10495.06,
+            "volume_share_pct": 0.3,
+            "avg_ticket_inr": 1396.4
+          }
+        ]
+      },
+      {
+        "state": "Uttar Pradesh",
+        "region": "North",
+        "volume_mn": 1460.93,
+        "value_cr": 186358.43,
+        "volume_share_pct": 5.91,
+        "value_share_pct": 5.99,
+        "avg_ticket_inr": 1275.62,
+        "rank": 2,
+        "district_count": 75,
+        "top_districts": [
+          {
+            "district": "Gautam Buddha Nagar",
+            "state": "Uttar Pradesh",
+            "volume_mn": 182.75,
+            "value_cr": 19097.98,
+            "volume_share_pct": 0.74,
+            "avg_ticket_inr": 1045.01
+          },
+          {
+            "district": "Lucknow",
+            "state": "Uttar Pradesh",
+            "volume_mn": 114.55,
+            "value_cr": 13655.19,
+            "volume_share_pct": 0.46,
+            "avg_ticket_inr": 1192.09
+          },
+          {
+            "district": "Ghaziabad",
+            "state": "Uttar Pradesh",
+            "volume_mn": 106.27,
+            "value_cr": 13247.17,
+            "volume_share_pct": 0.43,
+            "avg_ticket_inr": 1246.54
+          },
+          {
+            "district": "Prayagraj",
+            "state": "Uttar Pradesh",
+            "volume_mn": 49.8,
+            "value_cr": 5858.29,
+            "volume_share_pct": 0.2,
+            "avg_ticket_inr": 1176.26
+          },
+          {
+            "district": "Varanasi",
+            "state": "Uttar Pradesh",
+            "volume_mn": 46.06,
+            "value_cr": 6329.93,
+            "volume_share_pct": 0.19,
+            "avg_ticket_inr": 1374.17
+          },
+          {
+            "district": "Kanpur Nagar",
+            "state": "Uttar Pradesh",
+            "volume_mn": 43.04,
+            "value_cr": 6139.54,
+            "volume_share_pct": 0.17,
+            "avg_ticket_inr": 1426.57
+          }
+        ]
+      },
+      {
+        "state": "Karnataka",
+        "region": "South",
+        "volume_mn": 1274.84,
+        "value_cr": 174550.37,
+        "volume_share_pct": 5.16,
+        "value_share_pct": 5.61,
+        "avg_ticket_inr": 1369.19,
+        "rank": 3,
+        "district_count": 31,
+        "top_districts": [
+          {
+            "district": "Bengaluru (urban)",
+            "state": "Karnataka",
+            "volume_mn": 709.55,
+            "value_cr": 91935.26,
+            "volume_share_pct": 2.87,
+            "avg_ticket_inr": 1295.69
+          },
+          {
+            "district": "Mysuru",
+            "state": "Karnataka",
+            "volume_mn": 54.57,
+            "value_cr": 7962.76,
+            "volume_share_pct": 0.22,
+            "avg_ticket_inr": 1459.24
+          },
+          {
+            "district": "Bengaluru (rural)",
+            "state": "Karnataka",
+            "volume_mn": 39.91,
+            "value_cr": 5456.54,
+            "volume_share_pct": 0.16,
+            "avg_ticket_inr": 1367.27
+          },
+          {
+            "district": "Belagavi",
+            "state": "Karnataka",
+            "volume_mn": 37.7,
+            "value_cr": 5232.81,
+            "volume_share_pct": 0.15,
+            "avg_ticket_inr": 1387.92
+          },
+          {
+            "district": "Dakshina Kannada",
+            "state": "Karnataka",
+            "volume_mn": 37.67,
+            "value_cr": 5245.54,
+            "volume_share_pct": 0.15,
+            "avg_ticket_inr": 1392.45
+          },
+          {
+            "district": "Tumakuru",
+            "state": "Karnataka",
+            "volume_mn": 27.98,
+            "value_cr": 4255.84,
+            "volume_share_pct": 0.11,
+            "avg_ticket_inr": 1521.07
+          }
+        ]
+      },
+      {
+        "state": "Tamil Nadu",
+        "region": "South",
+        "volume_mn": 974.11,
+        "value_cr": 148101.62,
+        "volume_share_pct": 3.94,
+        "value_share_pct": 4.76,
+        "avg_ticket_inr": 1520.38,
+        "rank": 4,
+        "district_count": 38,
+        "top_districts": [
+          {
+            "district": "Chennai",
+            "state": "Tamil Nadu",
+            "volume_mn": 217.52,
+            "value_cr": 30577.81,
+            "volume_share_pct": 0.88,
+            "avg_ticket_inr": 1405.74
+          },
+          {
+            "district": "Coimbatore",
+            "state": "Tamil Nadu",
+            "volume_mn": 91.68,
+            "value_cr": 13479.22,
+            "volume_share_pct": 0.37,
+            "avg_ticket_inr": 1470.28
+          },
+          {
+            "district": "Chengalpattu",
+            "state": "Tamil Nadu",
+            "volume_mn": 91.49,
+            "value_cr": 11862.89,
+            "volume_share_pct": 0.37,
+            "avg_ticket_inr": 1296.62
+          },
+          {
+            "district": "Tiruvallur",
+            "state": "Tamil Nadu",
+            "volume_mn": 52.21,
+            "value_cr": 7394.15,
+            "volume_share_pct": 0.21,
+            "avg_ticket_inr": 1416.33
+          },
+          {
+            "district": "Tiruppur",
+            "state": "Tamil Nadu",
+            "volume_mn": 42.61,
+            "value_cr": 6202.73,
+            "volume_share_pct": 0.17,
+            "avg_ticket_inr": 1455.56
+          },
+          {
+            "district": "Salem",
+            "state": "Tamil Nadu",
+            "volume_mn": 34.08,
+            "value_cr": 5887.03,
+            "volume_share_pct": 0.14,
+            "avg_ticket_inr": 1727.41
+          }
+        ]
+      },
+      {
+        "state": "Telangana",
+        "region": "South",
+        "volume_mn": 973.2,
+        "value_cr": 147016.36,
+        "volume_share_pct": 3.94,
+        "value_share_pct": 4.72,
+        "avg_ticket_inr": 1510.65,
+        "rank": 5,
+        "district_count": 33,
+        "top_districts": [
+          {
+            "district": "Ranga Reddy",
+            "state": "Telangana",
+            "volume_mn": 230.57,
+            "value_cr": 34191.2,
+            "volume_share_pct": 0.93,
+            "avg_ticket_inr": 1482.89
+          },
+          {
+            "district": "Medchal-malkajgiri",
+            "state": "Telangana",
+            "volume_mn": 218.05,
+            "value_cr": 31159.33,
+            "volume_share_pct": 0.88,
+            "avg_ticket_inr": 1428.97
+          },
+          {
+            "district": "Hyderabad",
+            "state": "Telangana",
+            "volume_mn": 183.1,
+            "value_cr": 24833.16,
+            "volume_share_pct": 0.74,
+            "avg_ticket_inr": 1356.25
+          },
+          {
+            "district": "Sangareddy",
+            "state": "Telangana",
+            "volume_mn": 47.78,
+            "value_cr": 7070.52,
+            "volume_share_pct": 0.19,
+            "avg_ticket_inr": 1479.84
+          },
+          {
+            "district": "Hanumakonda",
+            "state": "Telangana",
+            "volume_mn": 20.4,
+            "value_cr": 3177.41,
+            "volume_share_pct": 0.08,
+            "avg_ticket_inr": 1557.53
+          },
+          {
+            "district": "Nalgonda",
+            "state": "Telangana",
+            "volume_mn": 20.08,
+            "value_cr": 3667.94,
+            "volume_share_pct": 0.08,
+            "avg_ticket_inr": 1826.45
+          }
+        ]
+      },
+      {
+        "state": "Andhra Pradesh",
+        "region": "South",
+        "volume_mn": 660.92,
+        "value_cr": 106549.74,
+        "volume_share_pct": 2.67,
+        "value_share_pct": 3.42,
+        "avg_ticket_inr": 1612.14,
+        "rank": 6,
+        "district_count": 26,
+        "top_districts": [
+          {
+            "district": "Visakhapatnam",
+            "state": "Andhra Pradesh",
+            "volume_mn": 64.91,
+            "value_cr": 9544.31,
+            "volume_share_pct": 0.26,
+            "avg_ticket_inr": 1470.33
+          },
+          {
+            "district": "Tirupati",
+            "state": "Andhra Pradesh",
+            "volume_mn": 50.04,
+            "value_cr": 7429.08,
+            "volume_share_pct": 0.2,
+            "avg_ticket_inr": 1484.61
+          },
+          {
+            "district": "Ntr",
+            "state": "Andhra Pradesh",
+            "volume_mn": 46.52,
+            "value_cr": 7075.51,
+            "volume_share_pct": 0.19,
+            "avg_ticket_inr": 1521.09
+          },
+          {
+            "district": "Guntur",
+            "state": "Andhra Pradesh",
+            "volume_mn": 45.19,
+            "value_cr": 6905.57,
+            "volume_share_pct": 0.18,
+            "avg_ticket_inr": 1528.05
+          },
+          {
+            "district": "Sri Potti Sriramulu Nellore",
+            "state": "Andhra Pradesh",
+            "volume_mn": 34.52,
+            "value_cr": 6058.7,
+            "volume_share_pct": 0.14,
+            "avg_ticket_inr": 1754.9
+          },
+          {
+            "district": "Ananthapuramu",
+            "state": "Andhra Pradesh",
+            "volume_mn": 29.02,
+            "value_cr": 4621.86,
+            "volume_share_pct": 0.12,
+            "avg_ticket_inr": 1592.8
+          }
+        ]
+      },
+      {
+        "state": "Bihar",
+        "region": "East",
+        "volume_mn": 623.46,
+        "value_cr": 80203.11,
+        "volume_share_pct": 2.52,
+        "value_share_pct": 2.58,
+        "avg_ticket_inr": 1286.42,
+        "rank": 7,
+        "district_count": 38,
+        "top_districts": [
+          {
+            "district": "Patna",
+            "state": "Bihar",
+            "volume_mn": 81.49,
+            "value_cr": 10478.58,
+            "volume_share_pct": 0.33,
+            "avg_ticket_inr": 1285.83
+          },
+          {
+            "district": "Muzaffarpur",
+            "state": "Bihar",
+            "volume_mn": 35.47,
+            "value_cr": 4849.2,
+            "volume_share_pct": 0.14,
+            "avg_ticket_inr": 1367.03
+          },
+          {
+            "district": "Purba Champaran",
+            "state": "Bihar",
+            "volume_mn": 34.73,
+            "value_cr": 4401.87,
+            "volume_share_pct": 0.14,
+            "avg_ticket_inr": 1267.33
+          },
+          {
+            "district": "Pashchim Champaran",
+            "state": "Bihar",
+            "volume_mn": 26.02,
+            "value_cr": 2988.92,
+            "volume_share_pct": 0.11,
+            "avg_ticket_inr": 1148.86
+          },
+          {
+            "district": "Gaya",
+            "state": "Bihar",
+            "volume_mn": 24.07,
+            "value_cr": 3189.26,
+            "volume_share_pct": 0.1,
+            "avg_ticket_inr": 1325.19
+          },
+          {
+            "district": "Saran",
+            "state": "Bihar",
+            "volume_mn": 23.34,
+            "value_cr": 3064.87,
+            "volume_share_pct": 0.09,
+            "avg_ticket_inr": 1313.16
+          }
+        ]
+      },
+      {
+        "state": "Rajasthan",
+        "region": "West",
+        "volume_mn": 616.94,
+        "value_cr": 91931.85,
+        "volume_share_pct": 2.5,
+        "value_share_pct": 2.95,
+        "avg_ticket_inr": 1490.14,
+        "rank": 8,
+        "district_count": 41,
+        "top_districts": [
+          {
+            "district": "Jaipur",
+            "state": "Rajasthan",
+            "volume_mn": 162.75,
+            "value_cr": 22567.22,
+            "volume_share_pct": 0.66,
+            "avg_ticket_inr": 1386.62
+          },
+          {
+            "district": "Jodhpur",
+            "state": "Rajasthan",
+            "volume_mn": 33.76,
+            "value_cr": 5376.52,
+            "volume_share_pct": 0.14,
+            "avg_ticket_inr": 1592.37
+          },
+          {
+            "district": "Udaipur",
+            "state": "Rajasthan",
+            "volume_mn": 27.88,
+            "value_cr": 3877.08,
+            "volume_share_pct": 0.11,
+            "avg_ticket_inr": 1390.62
+          },
+          {
+            "district": "Ajmer",
+            "state": "Rajasthan",
+            "volume_mn": 23.36,
+            "value_cr": 3725.57,
+            "volume_share_pct": 0.09,
+            "avg_ticket_inr": 1594.87
+          },
+          {
+            "district": "Kota",
+            "state": "Rajasthan",
+            "volume_mn": 23.1,
+            "value_cr": 3035.27,
+            "volume_share_pct": 0.09,
+            "avg_ticket_inr": 1313.91
+          },
+          {
+            "district": "Sikar",
+            "state": "Rajasthan",
+            "volume_mn": 21.83,
+            "value_cr": 3949.41,
+            "volume_share_pct": 0.09,
+            "avg_ticket_inr": 1808.89
+          }
+        ]
+      },
+      {
+        "state": "Gujarat",
+        "region": "West",
+        "volume_mn": 607.34,
+        "value_cr": 92197.34,
+        "volume_share_pct": 2.46,
+        "value_share_pct": 2.96,
+        "avg_ticket_inr": 1518.04,
+        "rank": 9,
+        "district_count": 33,
+        "top_districts": [
+          {
+            "district": "Ahmadabad",
+            "state": "Gujarat",
+            "volume_mn": 139.73,
+            "value_cr": 21420.91,
+            "volume_share_pct": 0.57,
+            "avg_ticket_inr": 1533.01
+          },
+          {
+            "district": "Surat",
+            "state": "Gujarat",
+            "volume_mn": 104.66,
+            "value_cr": 15964.27,
+            "volume_share_pct": 0.42,
+            "avg_ticket_inr": 1525.31
+          },
+          {
+            "district": "Vadodara",
+            "state": "Gujarat",
+            "volume_mn": 59.86,
+            "value_cr": 7912.98,
+            "volume_share_pct": 0.24,
+            "avg_ticket_inr": 1321.96
+          },
+          {
+            "district": "Kachchh",
+            "state": "Gujarat",
+            "volume_mn": 27.71,
+            "value_cr": 4224.66,
+            "volume_share_pct": 0.11,
+            "avg_ticket_inr": 1524.45
+          },
+          {
+            "district": "Rajkot",
+            "state": "Gujarat",
+            "volume_mn": 25.12,
+            "value_cr": 4958.87,
+            "volume_share_pct": 0.1,
+            "avg_ticket_inr": 1974.06
+          },
+          {
+            "district": "Gandhinagar",
+            "state": "Gujarat",
+            "volume_mn": 24.29,
+            "value_cr": 3483.67,
+            "volume_share_pct": 0.1,
+            "avg_ticket_inr": 1434.1
+          }
+        ]
+      },
+      {
+        "state": "Delhi",
+        "region": "North",
+        "volume_mn": 573.38,
+        "value_cr": 76754.37,
+        "volume_share_pct": 2.32,
+        "value_share_pct": 2.47,
+        "avg_ticket_inr": 1338.62,
+        "rank": 10,
+        "district_count": 12,
+        "top_districts": [
+          {
+            "district": "West",
+            "state": "Delhi",
+            "volume_mn": 78.77,
+            "value_cr": 10769.03,
+            "volume_share_pct": 0.32,
+            "avg_ticket_inr": 1367.19
+          },
+          {
+            "district": "South East",
+            "state": "Delhi",
+            "volume_mn": 77.08,
+            "value_cr": 8697.68,
+            "volume_share_pct": 0.31,
+            "avg_ticket_inr": 1128.35
+          },
+          {
+            "district": "Central",
+            "state": "Delhi",
+            "volume_mn": 62.07,
+            "value_cr": 8447.31,
+            "volume_share_pct": 0.25,
+            "avg_ticket_inr": 1361.0
+          },
+          {
+            "district": "New Delhi",
+            "state": "Delhi",
+            "volume_mn": 59.55,
+            "value_cr": 6782.54,
+            "volume_share_pct": 0.24,
+            "avg_ticket_inr": 1138.88
+          },
+          {
+            "district": "South West",
+            "state": "Delhi",
+            "volume_mn": 51.84,
+            "value_cr": 6351.71,
+            "volume_share_pct": 0.21,
+            "avg_ticket_inr": 1225.16
+          },
+          {
+            "district": "South",
+            "state": "Delhi",
+            "volume_mn": 51.63,
+            "value_cr": 5840.74,
+            "volume_share_pct": 0.21,
+            "avg_ticket_inr": 1131.36
+          }
+        ]
+      },
+      {
+        "state": "West Bengal",
+        "region": "East",
+        "volume_mn": 565.5,
+        "value_cr": 75426.29,
+        "volume_share_pct": 2.29,
+        "value_share_pct": 2.42,
+        "avg_ticket_inr": 1333.79,
+        "rank": 11,
+        "district_count": 23,
+        "top_districts": [
+          {
+            "district": "North Twenty-four Parganas",
+            "state": "West Bengal",
+            "volume_mn": 103.13,
+            "value_cr": 12581.7,
+            "volume_share_pct": 0.42,
+            "avg_ticket_inr": 1220.03
+          },
+          {
+            "district": "Kolkata",
+            "state": "West Bengal",
+            "volume_mn": 83.62,
+            "value_cr": 11194.4,
+            "volume_share_pct": 0.34,
+            "avg_ticket_inr": 1338.73
+          },
+          {
+            "district": "South 24parganas",
+            "state": "West Bengal",
+            "volume_mn": 38.19,
+            "value_cr": 5145.02,
+            "volume_share_pct": 0.15,
+            "avg_ticket_inr": 1347.06
+          },
+          {
+            "district": "Haora",
+            "state": "West Bengal",
+            "volume_mn": 32.38,
+            "value_cr": 4484.05,
+            "volume_share_pct": 0.13,
+            "avg_ticket_inr": 1385.02
+          },
+          {
+            "district": "Hugli",
+            "state": "West Bengal",
+            "volume_mn": 29.1,
+            "value_cr": 3958.37,
+            "volume_share_pct": 0.12,
+            "avg_ticket_inr": 1360.22
+          },
+          {
+            "district": "Murshidabad",
+            "state": "West Bengal",
+            "volume_mn": 27.3,
+            "value_cr": 4529.62,
+            "volume_share_pct": 0.11,
+            "avg_ticket_inr": 1659.29
+          }
+        ]
+      },
+      {
+        "state": "Madhya Pradesh",
+        "region": "Central",
+        "volume_mn": 531.59,
+        "value_cr": 69464.13,
+        "volume_share_pct": 2.15,
+        "value_share_pct": 2.23,
+        "avg_ticket_inr": 1306.73,
+        "rank": 12,
+        "district_count": 55,
+        "top_districts": [
+          {
+            "district": "Indore",
+            "state": "Madhya Pradesh",
+            "volume_mn": 92.38,
+            "value_cr": 11673.37,
+            "volume_share_pct": 0.37,
+            "avg_ticket_inr": 1263.56
+          },
+          {
+            "district": "Bhopal",
+            "state": "Madhya Pradesh",
+            "volume_mn": 60.11,
+            "value_cr": 6991.87,
+            "volume_share_pct": 0.24,
+            "avg_ticket_inr": 1163.11
+          },
+          {
+            "district": "Gwalior",
+            "state": "Madhya Pradesh",
+            "volume_mn": 25.25,
+            "value_cr": 3595.28,
+            "volume_share_pct": 0.1,
+            "avg_ticket_inr": 1424.08
+          },
+          {
+            "district": "Jabalpur",
+            "state": "Madhya Pradesh",
+            "volume_mn": 23.19,
+            "value_cr": 3153.46,
+            "volume_share_pct": 0.09,
+            "avg_ticket_inr": 1359.88
+          },
+          {
+            "district": "Ujjain",
+            "state": "Madhya Pradesh",
+            "volume_mn": 20.88,
+            "value_cr": 2753.44,
+            "volume_share_pct": 0.08,
+            "avg_ticket_inr": 1318.87
+          },
+          {
+            "district": "Dhar",
+            "state": "Madhya Pradesh",
+            "volume_mn": 14.71,
+            "value_cr": 1929.89,
+            "volume_share_pct": 0.06,
+            "avg_ticket_inr": 1311.83
+          }
+        ]
+      },
+      {
+        "state": "Kerala",
+        "region": "South",
+        "volume_mn": 525.79,
+        "value_cr": 70335.04,
+        "volume_share_pct": 2.13,
+        "value_share_pct": 2.26,
+        "avg_ticket_inr": 1337.7,
+        "rank": 13,
+        "district_count": 14,
+        "top_districts": [
+          {
+            "district": "Ernakulam",
+            "state": "Kerala",
+            "volume_mn": 105.81,
+            "value_cr": 13332.87,
+            "volume_share_pct": 0.43,
+            "avg_ticket_inr": 1260.1
+          },
+          {
+            "district": "Thiruvananthapuram",
+            "state": "Kerala",
+            "volume_mn": 62.39,
+            "value_cr": 8187.85,
+            "volume_share_pct": 0.25,
+            "avg_ticket_inr": 1312.47
+          },
+          {
+            "district": "Kozhikode",
+            "state": "Kerala",
+            "volume_mn": 54.38,
+            "value_cr": 6784.11,
+            "volume_share_pct": 0.22,
+            "avg_ticket_inr": 1247.51
+          },
+          {
+            "district": "Malappuram",
+            "state": "Kerala",
+            "volume_mn": 51.95,
+            "value_cr": 6536.52,
+            "volume_share_pct": 0.21,
+            "avg_ticket_inr": 1258.23
+          },
+          {
+            "district": "Thrissur",
+            "state": "Kerala",
+            "volume_mn": 46.87,
+            "value_cr": 6452.62,
+            "volume_share_pct": 0.19,
+            "avg_ticket_inr": 1376.63
+          },
+          {
+            "district": "Palakkad",
+            "state": "Kerala",
+            "volume_mn": 34.26,
+            "value_cr": 4785.65,
+            "volume_share_pct": 0.14,
+            "avg_ticket_inr": 1396.77
+          }
+        ]
+      },
+      {
+        "state": "Haryana",
+        "region": "North",
+        "volume_mn": 470.43,
+        "value_cr": 69437.07,
+        "volume_share_pct": 1.9,
+        "value_share_pct": 2.23,
+        "avg_ticket_inr": 1476.03,
+        "rank": 14,
+        "district_count": 22,
+        "top_districts": [
+          {
+            "district": "Gurugram",
+            "state": "Haryana",
+            "volume_mn": 179.91,
+            "value_cr": 20816.72,
+            "volume_share_pct": 0.73,
+            "avg_ticket_inr": 1157.07
+          },
+          {
+            "district": "Faridabad",
+            "state": "Haryana",
+            "volume_mn": 64.34,
+            "value_cr": 8363.33,
+            "volume_share_pct": 0.26,
+            "avg_ticket_inr": 1299.8
+          },
+          {
+            "district": "Sonipat",
+            "state": "Haryana",
+            "volume_mn": 22.76,
+            "value_cr": 3470.16,
+            "volume_share_pct": 0.09,
+            "avg_ticket_inr": 1524.83
+          },
+          {
+            "district": "Panipat",
+            "state": "Haryana",
+            "volume_mn": 18.17,
+            "value_cr": 3019.73,
+            "volume_share_pct": 0.07,
+            "avg_ticket_inr": 1661.89
+          },
+          {
+            "district": "Karnal",
+            "state": "Haryana",
+            "volume_mn": 15.86,
+            "value_cr": 2995.36,
+            "volume_share_pct": 0.06,
+            "avg_ticket_inr": 1888.23
+          },
+          {
+            "district": "Hisar",
+            "state": "Haryana",
+            "volume_mn": 14.58,
+            "value_cr": 3065.19,
+            "volume_share_pct": 0.06,
+            "avg_ticket_inr": 2102.39
+          }
+        ]
+      },
+      {
+        "state": "Odisha",
+        "region": "East",
+        "volume_mn": 346.15,
+        "value_cr": 41525.45,
+        "volume_share_pct": 1.4,
+        "value_share_pct": 1.33,
+        "avg_ticket_inr": 1199.62,
+        "rank": 15,
+        "district_count": 30,
+        "top_districts": [
+          {
+            "district": "Khordha",
+            "state": "Odisha",
+            "volume_mn": 76.84,
+            "value_cr": 8498.66,
+            "volume_share_pct": 0.31,
+            "avg_ticket_inr": 1105.96
+          },
+          {
+            "district": "Cuttack",
+            "state": "Odisha",
+            "volume_mn": 30.27,
+            "value_cr": 3607.71,
+            "volume_share_pct": 0.12,
+            "avg_ticket_inr": 1191.79
+          },
+          {
+            "district": "Ganjam",
+            "state": "Odisha",
+            "volume_mn": 22.32,
+            "value_cr": 3267.56,
+            "volume_share_pct": 0.09,
+            "avg_ticket_inr": 1464.08
+          },
+          {
+            "district": "Balasore",
+            "state": "Odisha",
+            "volume_mn": 17.27,
+            "value_cr": 2222.38,
+            "volume_share_pct": 0.07,
+            "avg_ticket_inr": 1286.53
+          },
+          {
+            "district": "Sundargarh",
+            "state": "Odisha",
+            "volume_mn": 16.87,
+            "value_cr": 2089.72,
+            "volume_share_pct": 0.07,
+            "avg_ticket_inr": 1238.82
+          },
+          {
+            "district": "Jajapur",
+            "state": "Odisha",
+            "volume_mn": 16.45,
+            "value_cr": 1851.32,
+            "volume_share_pct": 0.07,
+            "avg_ticket_inr": 1125.73
+          }
+        ]
+      },
+      {
+        "state": "Assam",
+        "region": "Northeast",
+        "volume_mn": 280.1,
+        "value_cr": 27526.96,
+        "volume_share_pct": 1.13,
+        "value_share_pct": 0.88,
+        "avg_ticket_inr": 982.76,
+        "rank": 16,
+        "district_count": 35,
+        "top_districts": [
+          {
+            "district": "Kamrup Metro",
+            "state": "Assam",
+            "volume_mn": 59.19,
+            "value_cr": 5610.87,
+            "volume_share_pct": 0.24,
+            "avg_ticket_inr": 947.94
+          },
+          {
+            "district": "Kamrup Rural",
+            "state": "Assam",
+            "volume_mn": 15.0,
+            "value_cr": 1405.39,
+            "volume_share_pct": 0.06,
+            "avg_ticket_inr": 936.75
+          },
+          {
+            "district": "Dibrugarh",
+            "state": "Assam",
+            "volume_mn": 14.39,
+            "value_cr": 1252.44,
+            "volume_share_pct": 0.06,
+            "avg_ticket_inr": 870.24
+          },
+          {
+            "district": "Nagaon",
+            "state": "Assam",
+            "volume_mn": 12.81,
+            "value_cr": 1295.06,
+            "volume_share_pct": 0.05,
+            "avg_ticket_inr": 1011.01
+          },
+          {
+            "district": "Cachar",
+            "state": "Assam",
+            "volume_mn": 12.74,
+            "value_cr": 1352.69,
+            "volume_share_pct": 0.05,
+            "avg_ticket_inr": 1061.44
+          },
+          {
+            "district": "Sonitpur",
+            "state": "Assam",
+            "volume_mn": 10.66,
+            "value_cr": 988.57,
+            "volume_share_pct": 0.04,
+            "avg_ticket_inr": 927.69
+          }
+        ]
+      },
+      {
+        "state": "Punjab",
+        "region": "North",
+        "volume_mn": 262.93,
+        "value_cr": 47448.97,
+        "volume_share_pct": 1.06,
+        "value_share_pct": 1.52,
+        "avg_ticket_inr": 1804.66,
+        "rank": 17,
+        "district_count": 23,
+        "top_districts": [
+          {
+            "district": "Sas Nagar (sahibzada Ajit Singh Nagar)",
+            "state": "Punjab",
+            "volume_mn": 50.86,
+            "value_cr": 6849.09,
+            "volume_share_pct": 0.21,
+            "avg_ticket_inr": 1346.55
+          },
+          {
+            "district": "Ludhiana",
+            "state": "Punjab",
+            "volume_mn": 48.94,
+            "value_cr": 8625.76,
+            "volume_share_pct": 0.2,
+            "avg_ticket_inr": 1762.35
+          },
+          {
+            "district": "Amritsar",
+            "state": "Punjab",
+            "volume_mn": 21.35,
+            "value_cr": 4444.83,
+            "volume_share_pct": 0.09,
+            "avg_ticket_inr": 2082.28
+          },
+          {
+            "district": "Patiala",
+            "state": "Punjab",
+            "volume_mn": 20.84,
+            "value_cr": 3739.91,
+            "volume_share_pct": 0.08,
+            "avg_ticket_inr": 1794.55
+          },
+          {
+            "district": "Jalandhar",
+            "state": "Punjab",
+            "volume_mn": 20.28,
+            "value_cr": 3678.99,
+            "volume_share_pct": 0.08,
+            "avg_ticket_inr": 1814.03
+          },
+          {
+            "district": "Bathinda",
+            "state": "Punjab",
+            "volume_mn": 10.89,
+            "value_cr": 2021.2,
+            "volume_share_pct": 0.04,
+            "avg_ticket_inr": 1856.03
+          }
+        ]
+      },
+      {
+        "state": "Jharkhand",
+        "region": "East",
+        "volume_mn": 223.89,
+        "value_cr": 28022.35,
+        "volume_share_pct": 0.91,
+        "value_share_pct": 0.9,
+        "avg_ticket_inr": 1251.59,
+        "rank": 18,
+        "district_count": 24,
+        "top_districts": [
+          {
+            "district": "Ranchi",
+            "state": "Jharkhand",
+            "volume_mn": 43.09,
+            "value_cr": 5338.8,
+            "volume_share_pct": 0.17,
+            "avg_ticket_inr": 1238.89
+          },
+          {
+            "district": "East Singhbhum",
+            "state": "Jharkhand",
+            "volume_mn": 26.09,
+            "value_cr": 3004.05,
+            "volume_share_pct": 0.11,
+            "avg_ticket_inr": 1151.31
+          },
+          {
+            "district": "Dhanbad",
+            "state": "Jharkhand",
+            "volume_mn": 21.97,
+            "value_cr": 2688.11,
+            "volume_share_pct": 0.09,
+            "avg_ticket_inr": 1223.67
+          },
+          {
+            "district": "Bokaro",
+            "state": "Jharkhand",
+            "volume_mn": 16.33,
+            "value_cr": 1869.27,
+            "volume_share_pct": 0.07,
+            "avg_ticket_inr": 1144.91
+          },
+          {
+            "district": "Hazaribagh",
+            "state": "Jharkhand",
+            "volume_mn": 14.77,
+            "value_cr": 2043.03,
+            "volume_share_pct": 0.06,
+            "avg_ticket_inr": 1382.9
+          },
+          {
+            "district": "Giridih",
+            "state": "Jharkhand",
+            "volume_mn": 13.84,
+            "value_cr": 1775.18,
+            "volume_share_pct": 0.06,
+            "avg_ticket_inr": 1282.75
+          }
+        ]
+      },
+      {
+        "state": "Chhattisgarh",
+        "region": "Central",
+        "volume_mn": 169.0,
+        "value_cr": 20668.82,
+        "volume_share_pct": 0.68,
+        "value_share_pct": 0.66,
+        "avg_ticket_inr": 1222.99,
+        "rank": 19,
+        "district_count": 33,
+        "top_districts": [
+          {
+            "district": "Raipur",
+            "state": "Chhattisgarh",
+            "volume_mn": 36.39,
+            "value_cr": 4870.36,
+            "volume_share_pct": 0.15,
+            "avg_ticket_inr": 1338.55
+          },
+          {
+            "district": "Durg",
+            "state": "Chhattisgarh",
+            "volume_mn": 19.3,
+            "value_cr": 2432.71,
+            "volume_share_pct": 0.08,
+            "avg_ticket_inr": 1260.29
+          },
+          {
+            "district": "Bilaspur",
+            "state": "Chhattisgarh",
+            "volume_mn": 17.78,
+            "value_cr": 2014.84,
+            "volume_share_pct": 0.07,
+            "avg_ticket_inr": 1133.38
+          },
+          {
+            "district": "Raigarh",
+            "state": "Chhattisgarh",
+            "volume_mn": 9.51,
+            "value_cr": 1078.63,
+            "volume_share_pct": 0.04,
+            "avg_ticket_inr": 1133.75
+          },
+          {
+            "district": "Korba",
+            "state": "Chhattisgarh",
+            "volume_mn": 9.37,
+            "value_cr": 1031.02,
+            "volume_share_pct": 0.04,
+            "avg_ticket_inr": 1100.39
+          },
+          {
+            "district": "Surguja",
+            "state": "Chhattisgarh",
+            "volume_mn": 5.81,
+            "value_cr": 679.65,
+            "volume_share_pct": 0.02,
+            "avg_ticket_inr": 1170.5
+          }
+        ]
+      },
+      {
+        "state": "Uttarakhand",
+        "region": "North",
+        "volume_mn": 138.49,
+        "value_cr": 17925.71,
+        "volume_share_pct": 0.56,
+        "value_share_pct": 0.58,
+        "avg_ticket_inr": 1294.36,
+        "rank": 20,
+        "district_count": 13,
+        "top_districts": [
+          {
+            "district": "Dehradun",
+            "state": "Uttarakhand",
+            "volume_mn": 53.66,
+            "value_cr": 6785.13,
+            "volume_share_pct": 0.22,
+            "avg_ticket_inr": 1264.44
+          },
+          {
+            "district": "Haridwar",
+            "state": "Uttarakhand",
+            "volume_mn": 26.83,
+            "value_cr": 3358.58,
+            "volume_share_pct": 0.11,
+            "avg_ticket_inr": 1252.01
+          },
+          {
+            "district": "Udham Singh Nagar",
+            "state": "Uttarakhand",
+            "volume_mn": 21.87,
+            "value_cr": 2819.69,
+            "volume_share_pct": 0.09,
+            "avg_ticket_inr": 1289.46
+          },
+          {
+            "district": "Nainital",
+            "state": "Uttarakhand",
+            "volume_mn": 15.0,
+            "value_cr": 2060.59,
+            "volume_share_pct": 0.06,
+            "avg_ticket_inr": 1373.53
+          },
+          {
+            "district": "Pauri Garhwal",
+            "state": "Uttarakhand",
+            "volume_mn": 4.48,
+            "value_cr": 582.74,
+            "volume_share_pct": 0.02,
+            "avg_ticket_inr": 1300.9
+          },
+          {
+            "district": "Tehri Garhwal",
+            "state": "Uttarakhand",
+            "volume_mn": 3.79,
+            "value_cr": 509.2,
+            "volume_share_pct": 0.02,
+            "avg_ticket_inr": 1342.27
+          }
+        ]
+      },
+      {
+        "state": "Jammu and Kashmir",
+        "region": "North",
+        "volume_mn": 107.09,
+        "value_cr": 14630.11,
+        "volume_share_pct": 0.43,
+        "value_share_pct": 0.47,
+        "avg_ticket_inr": 1366.18,
+        "rank": 21,
+        "district_count": 22,
+        "top_districts": [
+          {
+            "district": "Jammu",
+            "state": "Jammu and Kashmir",
+            "volume_mn": 25.21,
+            "value_cr": 3643.34,
+            "volume_share_pct": 0.1,
+            "avg_ticket_inr": 1445.11
+          },
+          {
+            "district": "Srinagar",
+            "state": "Jammu and Kashmir",
+            "volume_mn": 16.34,
+            "value_cr": 2290.61,
+            "volume_share_pct": 0.07,
+            "avg_ticket_inr": 1402.21
+          },
+          {
+            "district": "Baramula",
+            "state": "Jammu and Kashmir",
+            "volume_mn": 8.37,
+            "value_cr": 1054.58,
+            "volume_share_pct": 0.03,
+            "avg_ticket_inr": 1260.48
+          },
+          {
+            "district": "Anantnag",
+            "state": "Jammu and Kashmir",
+            "volume_mn": 7.25,
+            "value_cr": 906.47,
+            "volume_share_pct": 0.03,
+            "avg_ticket_inr": 1250.6
+          },
+          {
+            "district": "Badgam",
+            "state": "Jammu and Kashmir",
+            "volume_mn": 6.59,
+            "value_cr": 888.15,
+            "volume_share_pct": 0.03,
+            "avg_ticket_inr": 1348.43
+          },
+          {
+            "district": "Kupwara",
+            "state": "Jammu and Kashmir",
+            "volume_mn": 4.91,
+            "value_cr": 558.64,
+            "volume_share_pct": 0.02,
+            "avg_ticket_inr": 1138.21
+          }
+        ]
+      },
+      {
+        "state": "Himachal Pradesh",
+        "region": "North",
+        "volume_mn": 70.07,
+        "value_cr": 9591.74,
+        "volume_share_pct": 0.28,
+        "value_share_pct": 0.31,
+        "avg_ticket_inr": 1368.94,
+        "rank": 22,
+        "district_count": 12,
+        "top_districts": [
+          {
+            "district": "Solan",
+            "state": "Himachal Pradesh",
+            "volume_mn": 13.94,
+            "value_cr": 1630.25,
+            "volume_share_pct": 0.06,
+            "avg_ticket_inr": 1169.4
+          },
+          {
+            "district": "Kangra",
+            "state": "Himachal Pradesh",
+            "volume_mn": 12.16,
+            "value_cr": 1772.69,
+            "volume_share_pct": 0.05,
+            "avg_ticket_inr": 1458.15
+          },
+          {
+            "district": "Shimla",
+            "state": "Himachal Pradesh",
+            "volume_mn": 10.59,
+            "value_cr": 1423.6,
+            "volume_share_pct": 0.04,
+            "avg_ticket_inr": 1344.84
+          },
+          {
+            "district": "Mandi",
+            "state": "Himachal Pradesh",
+            "volume_mn": 7.38,
+            "value_cr": 1036.4,
+            "volume_share_pct": 0.03,
+            "avg_ticket_inr": 1405.25
+          },
+          {
+            "district": "Kullu",
+            "state": "Himachal Pradesh",
+            "volume_mn": 6.64,
+            "value_cr": 939.83,
+            "volume_share_pct": 0.03,
+            "avg_ticket_inr": 1415.57
+          },
+          {
+            "district": "Sirmaur",
+            "state": "Himachal Pradesh",
+            "volume_mn": 4.84,
+            "value_cr": 613.67,
+            "volume_share_pct": 0.02,
+            "avg_ticket_inr": 1266.93
+          }
+        ]
+      },
+      {
+        "state": "Goa",
+        "region": "West",
+        "volume_mn": 41.51,
+        "value_cr": 6181.47,
+        "volume_share_pct": 0.17,
+        "value_share_pct": 0.2,
+        "avg_ticket_inr": 1489.31,
+        "rank": 23,
+        "district_count": 3,
+        "top_districts": [
+          {
+            "district": "North Goa",
+            "state": "Goa",
+            "volume_mn": 23.89,
+            "value_cr": 3722.29,
+            "volume_share_pct": 0.1,
+            "avg_ticket_inr": 1558.26
+          },
+          {
+            "district": "South Goa",
+            "state": "Goa",
+            "volume_mn": 15.36,
+            "value_cr": 2138.53,
+            "volume_share_pct": 0.06,
+            "avg_ticket_inr": 1392.33
+          },
+          {
+            "district": "Kushavati",
+            "state": "Goa",
+            "volume_mn": 2.26,
+            "value_cr": 320.65,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1419.59
+          }
+        ]
+      },
+      {
+        "state": "Chandigarh",
+        "region": "North",
+        "volume_mn": 29.4,
+        "value_cr": 3854.85,
+        "volume_share_pct": 0.12,
+        "value_share_pct": 0.12,
+        "avg_ticket_inr": 1311.33,
+        "rank": 24,
+        "district_count": 1,
+        "top_districts": [
+          {
+            "district": "Chandigarh",
+            "state": "Chandigarh",
+            "volume_mn": 29.4,
+            "value_cr": 3854.85,
+            "volume_share_pct": 0.12,
+            "avg_ticket_inr": 1311.33
+          }
+        ]
+      },
+      {
+        "state": "Arunachal Pradesh",
+        "region": "Northeast",
+        "volume_mn": 27.26,
+        "value_cr": 3490.38,
+        "volume_share_pct": 0.11,
+        "value_share_pct": 0.11,
+        "avg_ticket_inr": 1280.42,
+        "rank": 25,
+        "district_count": 27,
+        "top_districts": [
+          {
+            "district": "Papumpare",
+            "state": "Arunachal Pradesh",
+            "volume_mn": 11.44,
+            "value_cr": 1411.62,
+            "volume_share_pct": 0.05,
+            "avg_ticket_inr": 1234.13
+          },
+          {
+            "district": "East Siang",
+            "state": "Arunachal Pradesh",
+            "volume_mn": 2.4,
+            "value_cr": 268.83,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1120.01
+          },
+          {
+            "district": "West Kameng",
+            "state": "Arunachal Pradesh",
+            "volume_mn": 1.45,
+            "value_cr": 221.07,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1529.21
+          },
+          {
+            "district": "Namsai",
+            "state": "Arunachal Pradesh",
+            "volume_mn": 1.28,
+            "value_cr": 148.43,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1161.82
+          },
+          {
+            "district": "Changlang",
+            "state": "Arunachal Pradesh",
+            "volume_mn": 1.18,
+            "value_cr": 137.81,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1165.5
+          },
+          {
+            "district": "West Siang",
+            "state": "Arunachal Pradesh",
+            "volume_mn": 1.12,
+            "value_cr": 147.78,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1317.25
+          }
+        ]
+      },
+      {
+        "state": "Puducherry",
+        "region": "South",
+        "volume_mn": 22.62,
+        "value_cr": 3124.64,
+        "volume_share_pct": 0.09,
+        "value_share_pct": 0.1,
+        "avg_ticket_inr": 1381.23,
+        "rank": 26,
+        "district_count": 2,
+        "top_districts": [
+          {
+            "district": "Puducherry",
+            "state": "Puducherry",
+            "volume_mn": 20.0,
+            "value_cr": 2743.02,
+            "volume_share_pct": 0.08,
+            "avg_ticket_inr": 1371.84
+          },
+          {
+            "district": "Karaikal",
+            "state": "Puducherry",
+            "volume_mn": 2.63,
+            "value_cr": 381.62,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1452.74
+          }
+        ]
+      },
+      {
+        "state": "Meghalaya",
+        "region": "Northeast",
+        "volume_mn": 21.6,
+        "value_cr": 2561.97,
+        "volume_share_pct": 0.09,
+        "value_share_pct": 0.08,
+        "avg_ticket_inr": 1186.22,
+        "rank": 27,
+        "district_count": 12,
+        "top_districts": [
+          {
+            "district": "East Khasi Hills",
+            "state": "Meghalaya",
+            "volume_mn": 9.73,
+            "value_cr": 1193.4,
+            "volume_share_pct": 0.04,
+            "avg_ticket_inr": 1226.07
+          },
+          {
+            "district": "West Garo Hills",
+            "state": "Meghalaya",
+            "volume_mn": 3.72,
+            "value_cr": 361.67,
+            "volume_share_pct": 0.02,
+            "avg_ticket_inr": 972.58
+          },
+          {
+            "district": "Ri-bhoi",
+            "state": "Meghalaya",
+            "volume_mn": 2.24,
+            "value_cr": 268.63,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1198.4
+          },
+          {
+            "district": "West Jaintia Hills",
+            "state": "Meghalaya",
+            "volume_mn": 1.34,
+            "value_cr": 163.77,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1219.72
+          },
+          {
+            "district": "East Jaintia Hills",
+            "state": "Meghalaya",
+            "volume_mn": 1.02,
+            "value_cr": 160.31,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1575.59
+          },
+          {
+            "district": "North Garo Hills",
+            "state": "Meghalaya",
+            "volume_mn": 0.76,
+            "value_cr": 72.24,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 954.52
+          }
+        ]
+      },
+      {
+        "state": "Tripura",
+        "region": "Northeast",
+        "volume_mn": 20.12,
+        "value_cr": 2471.48,
+        "volume_share_pct": 0.08,
+        "value_share_pct": 0.08,
+        "avg_ticket_inr": 1228.29,
+        "rank": 28,
+        "district_count": 8,
+        "top_districts": [
+          {
+            "district": "West Tripura",
+            "state": "Tripura",
+            "volume_mn": 9.68,
+            "value_cr": 1133.04,
+            "volume_share_pct": 0.04,
+            "avg_ticket_inr": 1171.09
+          },
+          {
+            "district": "North Tripura",
+            "state": "Tripura",
+            "volume_mn": 2.25,
+            "value_cr": 264.34,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1177.22
+          },
+          {
+            "district": "Gomti",
+            "state": "Tripura",
+            "volume_mn": 1.76,
+            "value_cr": 234.68,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1335.66
+          },
+          {
+            "district": "Sepahijala",
+            "state": "Tripura",
+            "volume_mn": 1.54,
+            "value_cr": 212.57,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1383.8
+          },
+          {
+            "district": "Dhalai",
+            "state": "Tripura",
+            "volume_mn": 1.36,
+            "value_cr": 162.81,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1198.8
+          },
+          {
+            "district": "South Tripura",
+            "state": "Tripura",
+            "volume_mn": 1.33,
+            "value_cr": 186.65,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1408.65
+          }
+        ]
+      },
+      {
+        "state": "Manipur",
+        "region": "Northeast",
+        "volume_mn": 20.07,
+        "value_cr": 3695.96,
+        "volume_share_pct": 0.08,
+        "value_share_pct": 0.12,
+        "avg_ticket_inr": 1841.35,
+        "rank": 29,
+        "district_count": 16,
+        "top_districts": [
+          {
+            "district": "Imphal West",
+            "state": "Manipur",
+            "volume_mn": 6.31,
+            "value_cr": 1244.13,
+            "volume_share_pct": 0.03,
+            "avg_ticket_inr": 1970.13
+          },
+          {
+            "district": "Imphal East",
+            "state": "Manipur",
+            "volume_mn": 4.47,
+            "value_cr": 813.17,
+            "volume_share_pct": 0.02,
+            "avg_ticket_inr": 1819.72
+          },
+          {
+            "district": "Churachandpur",
+            "state": "Manipur",
+            "volume_mn": 2.1,
+            "value_cr": 321.39,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1530.84
+          },
+          {
+            "district": "Thoubal",
+            "state": "Manipur",
+            "volume_mn": 1.87,
+            "value_cr": 325.04,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1737.74
+          },
+          {
+            "district": "Bishnupur",
+            "state": "Manipur",
+            "volume_mn": 1.5,
+            "value_cr": 259.01,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1726.44
+          },
+          {
+            "district": "Kakching",
+            "state": "Manipur",
+            "volume_mn": 0.75,
+            "value_cr": 140.58,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1871.36
+          }
+        ]
+      },
+      {
+        "state": "Mizoram",
+        "region": "Northeast",
+        "volume_mn": 17.16,
+        "value_cr": 2282.34,
+        "volume_share_pct": 0.07,
+        "value_share_pct": 0.07,
+        "avg_ticket_inr": 1330.24,
+        "rank": 30,
+        "district_count": 11,
+        "top_districts": [
+          {
+            "district": "Aizawl",
+            "state": "Mizoram",
+            "volume_mn": 10.43,
+            "value_cr": 1414.81,
+            "volume_share_pct": 0.04,
+            "avg_ticket_inr": 1356.83
+          },
+          {
+            "district": "Lunglei",
+            "state": "Mizoram",
+            "volume_mn": 1.36,
+            "value_cr": 176.36,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1296.77
+          },
+          {
+            "district": "Kolasib",
+            "state": "Mizoram",
+            "volume_mn": 0.97,
+            "value_cr": 114.85,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1183.11
+          },
+          {
+            "district": "Lawngtlai",
+            "state": "Mizoram",
+            "volume_mn": 0.9,
+            "value_cr": 127.4,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1418.89
+          },
+          {
+            "district": "Mamit",
+            "state": "Mizoram",
+            "volume_mn": 0.71,
+            "value_cr": 81.03,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1145.47
+          },
+          {
+            "district": "Serchhip",
+            "state": "Mizoram",
+            "volume_mn": 0.7,
+            "value_cr": 82.71,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1180.02
+          }
+        ]
+      },
+      {
+        "state": "Nagaland",
+        "region": "Northeast",
+        "volume_mn": 16.37,
+        "value_cr": 2266.1,
+        "volume_share_pct": 0.07,
+        "value_share_pct": 0.07,
+        "avg_ticket_inr": 1384.25,
+        "rank": 31,
+        "district_count": 16,
+        "top_districts": [
+          {
+            "district": "Dimapur",
+            "state": "Nagaland",
+            "volume_mn": 5.85,
+            "value_cr": 833.63,
+            "volume_share_pct": 0.02,
+            "avg_ticket_inr": 1424.54
+          },
+          {
+            "district": "Kohima",
+            "state": "Nagaland",
+            "volume_mn": 3.15,
+            "value_cr": 448.92,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1427.0
+          },
+          {
+            "district": "Chumoukedima",
+            "state": "Nagaland",
+            "volume_mn": 2.91,
+            "value_cr": 368.7,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1268.59
+          },
+          {
+            "district": "Mokokchung",
+            "state": "Nagaland",
+            "volume_mn": 0.95,
+            "value_cr": 147.49,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1546.57
+          },
+          {
+            "district": "Mon",
+            "state": "Nagaland",
+            "volume_mn": 0.83,
+            "value_cr": 100.3,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1213.61
+          },
+          {
+            "district": "Wokha",
+            "state": "Nagaland",
+            "volume_mn": 0.49,
+            "value_cr": 76.33,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1566.18
+          }
+        ]
+      },
+      {
+        "state": "Dadra and Nagar Haveli and Daman and Diu",
+        "region": "West",
+        "volume_mn": 12.48,
+        "value_cr": 1391.93,
+        "volume_share_pct": 0.05,
+        "value_share_pct": 0.04,
+        "avg_ticket_inr": 1115.33,
+        "rank": 32,
+        "district_count": 3,
+        "top_districts": [
+          {
+            "district": "Dadra and Nagar Haveli",
+            "state": "Dadra and Nagar Haveli and Daman and Diu",
+            "volume_mn": 7.36,
+            "value_cr": 806.39,
+            "volume_share_pct": 0.03,
+            "avg_ticket_inr": 1095.56
+          },
+          {
+            "district": "Daman",
+            "state": "Dadra and Nagar Haveli and Daman and Diu",
+            "volume_mn": 4.63,
+            "value_cr": 507.13,
+            "volume_share_pct": 0.02,
+            "avg_ticket_inr": 1094.16
+          },
+          {
+            "district": "Diu",
+            "state": "Dadra and Nagar Haveli and Daman and Diu",
+            "volume_mn": 0.48,
+            "value_cr": 78.41,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1617.98
+          }
+        ]
+      },
+      {
+        "state": "Sikkim",
+        "region": "Northeast",
+        "volume_mn": 9.76,
+        "value_cr": 1344.85,
+        "volume_share_pct": 0.04,
+        "value_share_pct": 0.04,
+        "avg_ticket_inr": 1378.16,
+        "rank": 33,
+        "district_count": 6,
+        "top_districts": [
+          {
+            "district": "Gangtok",
+            "state": "Sikkim",
+            "volume_mn": 4.41,
+            "value_cr": 615.32,
+            "volume_share_pct": 0.02,
+            "avg_ticket_inr": 1394.95
+          },
+          {
+            "district": "Namchi",
+            "state": "Sikkim",
+            "volume_mn": 2.06,
+            "value_cr": 261.84,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1269.15
+          },
+          {
+            "district": "Pakyong",
+            "state": "Sikkim",
+            "volume_mn": 1.76,
+            "value_cr": 232.53,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1319.59
+          },
+          {
+            "district": "Mangan",
+            "state": "Sikkim",
+            "volume_mn": 0.51,
+            "value_cr": 89.3,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1740.01
+          },
+          {
+            "district": "Soreng",
+            "state": "Sikkim",
+            "volume_mn": 0.51,
+            "value_cr": 72.3,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1421.81
+          },
+          {
+            "district": "Gyalshing",
+            "state": "Sikkim",
+            "volume_mn": 0.5,
+            "value_cr": 73.55,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1470.37
+          }
+        ]
+      },
+      {
+        "state": "Andaman and Nicobar Islands",
+        "region": "South",
+        "volume_mn": 4.97,
+        "value_cr": 763.01,
+        "volume_share_pct": 0.02,
+        "value_share_pct": 0.02,
+        "avg_ticket_inr": 1534.23,
+        "rank": 34,
+        "district_count": 3,
+        "top_districts": [
+          {
+            "district": "South Andamans",
+            "state": "Andaman and Nicobar Islands",
+            "volume_mn": 4.37,
+            "value_cr": 668.02,
+            "volume_share_pct": 0.02,
+            "avg_ticket_inr": 1528.9
+          },
+          {
+            "district": "North and Middle Andaman",
+            "state": "Andaman and Nicobar Islands",
+            "volume_mn": 0.48,
+            "value_cr": 73.07,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1530.38
+          },
+          {
+            "district": "Nicobars",
+            "state": "Andaman and Nicobar Islands",
+            "volume_mn": 0.13,
+            "value_cr": 21.91,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1732.95
+          }
+        ]
+      },
+      {
+        "state": "Ladakh",
+        "region": "North",
+        "volume_mn": 3.84,
+        "value_cr": 692.57,
+        "volume_share_pct": 0.02,
+        "value_share_pct": 0.02,
+        "avg_ticket_inr": 1802.53,
+        "rank": 35,
+        "district_count": 2,
+        "top_districts": [
+          {
+            "district": "Leh",
+            "state": "Ladakh",
+            "volume_mn": 2.52,
+            "value_cr": 514.98,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 2041.87
+          },
+          {
+            "district": "Kargil",
+            "state": "Ladakh",
+            "volume_mn": 1.32,
+            "value_cr": 177.59,
+            "volume_share_pct": 0.01,
+            "avg_ticket_inr": 1345.29
+          }
+        ]
+      },
+      {
+        "state": "Lakshadweep",
+        "region": "South",
+        "volume_mn": 0.8,
+        "value_cr": 89.57,
+        "volume_share_pct": 0.0,
+        "value_share_pct": 0.0,
+        "avg_ticket_inr": 1118.04,
+        "rank": 36,
+        "district_count": 1,
+        "top_districts": [
+          {
+            "district": "Lakshadweep",
+            "state": "Lakshadweep",
+            "volume_mn": 0.8,
+            "value_cr": 89.57,
+            "volume_share_pct": 0.0,
+            "avg_ticket_inr": 1118.04
+          }
+        ]
+      }
+    ],
+    "top_districts": [
+      {
+        "rank": 1,
+        "district": "Bengaluru (urban)",
+        "state": "Karnataka",
+        "volume_mn": 709.55,
+        "value_cr": 91935.26,
+        "volume_share_pct": 2.87,
+        "avg_ticket_inr": 1295.69
+      },
+      {
+        "rank": 2,
+        "district": "Mumbai Suburban",
+        "state": "Maharashtra",
+        "volume_mn": 668.36,
+        "value_cr": 67083.26,
+        "volume_share_pct": 2.7,
+        "avg_ticket_inr": 1003.69
+      },
+      {
+        "rank": 3,
+        "district": "Pune",
+        "state": "Maharashtra",
+        "volume_mn": 427.47,
+        "value_cr": 51007.11,
+        "volume_share_pct": 1.73,
+        "avg_ticket_inr": 1193.24
+      },
+      {
+        "rank": 4,
+        "district": "Mumbai",
+        "state": "Maharashtra",
+        "volume_mn": 328.08,
+        "value_cr": 25561.73,
+        "volume_share_pct": 1.33,
+        "avg_ticket_inr": 779.13
+      },
+      {
+        "rank": 5,
+        "district": "Thane",
+        "state": "Maharashtra",
+        "volume_mn": 268.29,
+        "value_cr": 31845.52,
+        "volume_share_pct": 1.09,
+        "avg_ticket_inr": 1186.96
+      },
+      {
+        "rank": 6,
+        "district": "Ranga Reddy",
+        "state": "Telangana",
+        "volume_mn": 230.57,
+        "value_cr": 34191.2,
+        "volume_share_pct": 0.93,
+        "avg_ticket_inr": 1482.89
+      },
+      {
+        "rank": 7,
+        "district": "Medchal-malkajgiri",
+        "state": "Telangana",
+        "volume_mn": 218.05,
+        "value_cr": 31159.33,
+        "volume_share_pct": 0.88,
+        "avg_ticket_inr": 1428.97
+      },
+      {
+        "rank": 8,
+        "district": "Chennai",
+        "state": "Tamil Nadu",
+        "volume_mn": 217.52,
+        "value_cr": 30577.81,
+        "volume_share_pct": 0.88,
+        "avg_ticket_inr": 1405.74
+      },
+      {
+        "rank": 9,
+        "district": "Hyderabad",
+        "state": "Telangana",
+        "volume_mn": 183.1,
+        "value_cr": 24833.16,
+        "volume_share_pct": 0.74,
+        "avg_ticket_inr": 1356.25
+      },
+      {
+        "rank": 10,
+        "district": "Gautam Buddha Nagar",
+        "state": "Uttar Pradesh",
+        "volume_mn": 182.75,
+        "value_cr": 19097.98,
+        "volume_share_pct": 0.74,
+        "avg_ticket_inr": 1045.01
+      },
+      {
+        "rank": 11,
+        "district": "Gurugram",
+        "state": "Haryana",
+        "volume_mn": 179.91,
+        "value_cr": 20816.72,
+        "volume_share_pct": 0.73,
+        "avg_ticket_inr": 1157.07
+      },
+      {
+        "rank": 12,
+        "district": "Jaipur",
+        "state": "Rajasthan",
+        "volume_mn": 162.75,
+        "value_cr": 22567.22,
+        "volume_share_pct": 0.66,
+        "avg_ticket_inr": 1386.62
+      },
+      {
+        "rank": 13,
+        "district": "Ahmadabad",
+        "state": "Gujarat",
+        "volume_mn": 139.73,
+        "value_cr": 21420.91,
+        "volume_share_pct": 0.57,
+        "avg_ticket_inr": 1533.01
+      },
+      {
+        "rank": 14,
+        "district": "Lucknow",
+        "state": "Uttar Pradesh",
+        "volume_mn": 114.55,
+        "value_cr": 13655.19,
+        "volume_share_pct": 0.46,
+        "avg_ticket_inr": 1192.09
+      },
+      {
+        "rank": 15,
+        "district": "Ghaziabad",
+        "state": "Uttar Pradesh",
+        "volume_mn": 106.27,
+        "value_cr": 13247.17,
+        "volume_share_pct": 0.43,
+        "avg_ticket_inr": 1246.54
+      }
+    ],
+    "regions": [
+      {
+        "region": "South",
+        "states_count": 8,
+        "volume_mn": 4437.25,
+        "value_cr": 650530.35,
+        "mapped_share_pct": 31.16,
+        "national_share_pct": 17.95,
+        "avg_ticket_inr": 1466.07
+      },
+      {
+        "region": "West",
+        "states_count": 5,
+        "volume_mn": 3812.61,
+        "value_cr": 484336.04,
+        "mapped_share_pct": 26.78,
+        "national_share_pct": 15.43,
+        "avg_ticket_inr": 1270.35
+      },
+      {
+        "region": "North",
+        "states_count": 9,
+        "volume_mn": 3116.56,
+        "value_cr": 426693.82,
+        "mapped_share_pct": 21.89,
+        "national_share_pct": 12.61,
+        "avg_ticket_inr": 1369.12
+      },
+      {
+        "region": "East",
+        "states_count": 4,
+        "volume_mn": 1759.0,
+        "value_cr": 225177.2,
+        "mapped_share_pct": 12.35,
+        "national_share_pct": 7.12,
+        "avg_ticket_inr": 1280.14
+      },
+      {
+        "region": "Central",
+        "states_count": 2,
+        "volume_mn": 700.59,
+        "value_cr": 90132.95,
+        "mapped_share_pct": 4.92,
+        "national_share_pct": 2.83,
+        "avg_ticket_inr": 1286.53
+      },
+      {
+        "region": "Northeast",
+        "states_count": 8,
+        "volume_mn": 412.44,
+        "value_cr": 45640.04,
+        "mapped_share_pct": 2.9,
+        "national_share_pct": 1.67,
+        "avg_ticket_inr": 1106.59
       }
     ]
   },

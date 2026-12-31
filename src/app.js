@@ -15,6 +15,7 @@ import {
   renderDigitalShareChart,
   renderEcosystemChart,
   renderGdpGauge,
+  renderIndiaMap,
   renderMacroRatesChart,
   renderP2mChart,
   renderSparkline,
@@ -23,20 +24,24 @@ import {
 
 const STARTER_QUESTIONS = [
   "How big is UPI compared to India's GDP?",
+  "Which Indian states and districts lead UPI?",
   "Why did average UPI ticket size fall since 2021?",
-  "Compare Nov 2020 and Nov 2026",
+  "Compare Maharashtra and Karnataka UPI",
   "Which apps and banks dominate UPI?",
-  "What happened to India's CPI inflation vs GDP growth?",
   "What is RBI's policy repo rate right now?",
 ];
 
 const state = {
   dataset: null,
+  indiaGeo: null,
   theme: "dark",
   timelineMetric: "volume",
   timelineLog: false,
   timelineStartPct: 0,
   timelineEndPct: 100,
+  mapMetric: "volume",
+  mapSideTab: "states",
+  selectedState: null,
   macroStartYear: 2017,
   macroEndYear: 2025,
   digitalChartMode: "gdp",
@@ -304,6 +309,229 @@ function setupComparisonCalculator(dataset) {
   });
 
   renderCmp();
+}
+
+function renderMapSidePanel() {
+  const statesData = state.dataset.states;
+  const nationalEl = $("map-national-view");
+  const detailEl = $("map-state-detail");
+  const resetBtn = $("map-reset-btn");
+
+  if (state.selectedState) {
+    const st = statesData.list.find((s) => s.state === state.selectedState);
+    if (st) {
+      nationalEl.hidden = true;
+      detailEl.hidden = false;
+      resetBtn.hidden = false;
+
+      const maxDistVol = st.top_districts[0]?.volume_mn || 1;
+      const distRows =
+        st.top_districts.length > 0
+          ? st.top_districts
+              .map((d, idx) => {
+                const pct = Math.max(6, Math.round((d.volume_mn / maxDistVol) * 100));
+                return `
+                  <div class="rank-row">
+                    <div class="rank-row-top">
+                      <span class="rank-name"><span class="rank-idx">#${idx + 1}</span>${d.district}</span>
+                      <span class="rank-nums">${d.volume_mn.toFixed(1)}M <span>₹${Math.round(d.avg_ticket_inr).toLocaleString("en-IN")} avg</span></span>
+                    </div>
+                    <div class="rank-bar-bg"><div class="rank-bar-fg" style="width:${pct}%"></div></div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<div class="rank-row"><span class="rank-subtag">No individual district breakdown published for this UT.</span></div>`;
+
+      detailEl.innerHTML = `
+        <div class="state-dive-head">
+          <div>
+            <span class="card-kicker">${st.region.toUpperCase()} INDIA · RANK #${st.rank} OF ${statesData.states_count}</span>
+            <h3>${st.state}</h3>
+          </div>
+          <button type="button" class="seg-btn subtle-reset" id="detail-back-btn">
+            <i data-lucide="arrow-left"></i> All India
+          </button>
+        </div>
+        <div class="state-kpis">
+          <div class="state-kpi-box">
+            <span>Monthly Volume</span>
+            <strong class="accent-emerald">${st.volume_mn.toLocaleString("en-IN")} Mn</strong>
+          </div>
+          <div class="state-kpi-box">
+            <span>National Share</span>
+            <strong class="accent-saffron">${st.volume_share_pct}%</strong>
+          </div>
+          <div class="state-kpi-box">
+            <span>Monthly Value</span>
+            <strong class="accent-cyan">₹${Math.round(st.value_cr).toLocaleString("en-IN")} Cr</strong>
+          </div>
+          <div class="state-kpi-box">
+            <span>Avg Ticket Size</span>
+            <strong>₹${Math.round(st.avg_ticket_inr).toLocaleString("en-IN")}</strong>
+          </div>
+        </div>
+        <div class="state-dist-title">Top Districts in ${st.state} (${statesData.month})</div>
+        <div class="rank-list">${distRows}</div>
+      `;
+
+      $("detail-back-btn").addEventListener("click", () => {
+        state.selectedState = null;
+        drawIndiaMapSection();
+      });
+      hydrateIcons();
+      return;
+    }
+  }
+
+  nationalEl.hidden = false;
+  detailEl.hidden = true;
+  resetBtn.hidden = true;
+
+  const titleEl = $("map-side-title");
+  const subEl = $("map-side-sub");
+  const listEl = $("map-rank-list");
+
+  if (state.mapSideTab === "states") {
+    const metric = state.mapMetric;
+    const sorted = [...statesData.list].sort((a, b) =>
+      metric === "ticket"
+        ? b.avg_ticket_inr - a.avg_ticket_inr
+        : metric === "value"
+        ? b.value_cr - a.value_cr
+        : b.volume_mn - a.volume_mn
+    );
+    const top10 = sorted.slice(0, 10);
+    const maxVal =
+      metric === "ticket"
+        ? top10[0].avg_ticket_inr
+        : metric === "value"
+        ? top10[0].value_cr
+        : top10[0].volume_mn;
+
+    titleEl.textContent =
+      metric === "ticket"
+        ? "Top 10 States by Avg Ticket Size"
+        : metric === "value"
+        ? "Top 10 States by UPI Value"
+        : "Top 10 States by UPI Volume";
+    subEl.textContent = "Click any state below or on the map to drill into its top districts.";
+
+    listEl.innerHTML = top10
+      .map((s, idx) => {
+        const val = metric === "ticket" ? s.avg_ticket_inr : metric === "value" ? s.value_cr : s.volume_mn;
+        const pct = Math.max(8, Math.round((val / maxVal) * 100));
+        const rightText =
+          metric === "ticket"
+            ? `₹${Math.round(s.avg_ticket_inr).toLocaleString("en-IN")} <span>${s.volume_mn.toFixed(0)}M vol</span>`
+            : metric === "value"
+            ? `₹${Math.round(s.value_cr).toLocaleString("en-IN")} Cr <span>${s.value_share_pct}%</span>`
+            : `${s.volume_mn.toLocaleString("en-IN")}M <span>${s.volume_share_pct}%</span>`;
+        return `
+          <div class="rank-row clickable" data-pick-state="${s.state}">
+            <div class="rank-row-top">
+              <span class="rank-name"><span class="rank-idx">#${idx + 1}</span>${s.state} <span class="rank-subtag">${s.region}</span></span>
+              <span class="rank-nums">${rightText}</span>
+            </div>
+            <div class="rank-bar-bg"><div class="rank-bar-fg" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-pick-state]").forEach((row) => {
+      row.addEventListener("click", () => {
+        state.selectedState = row.dataset.pickState;
+        drawIndiaMapSection();
+      });
+    });
+  } else if (state.mapSideTab === "districts") {
+    const top10 = statesData.top_districts.slice(0, 10);
+    const maxVol = top10[0].volume_mn;
+    titleEl.textContent = `Top 10 Districts in India (${statesData.month})`;
+    subEl.textContent = `Bengaluru Urban (709.5M) & Mumbai Suburban (668.4M) lead all ${statesData.districts_mapped} mapped districts.`;
+    listEl.innerHTML = top10
+      .map((d) => {
+        const pct = Math.max(8, Math.round((d.volume_mn / maxVol) * 100));
+        return `
+          <div class="rank-row clickable" data-pick-state="${d.state}">
+            <div class="rank-row-top">
+              <span class="rank-name"><span class="rank-idx">#${d.rank}</span>${d.district} <span class="rank-subtag">${d.state}</span></span>
+              <span class="rank-nums">${d.volume_mn.toFixed(1)}M <span>₹${Math.round(d.avg_ticket_inr).toLocaleString("en-IN")}</span></span>
+            </div>
+            <div class="rank-bar-bg"><div class="rank-bar-fg" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-pick-state]").forEach((row) => {
+      row.addEventListener("click", () => {
+        state.selectedState = row.dataset.pickState;
+        drawIndiaMapSection();
+      });
+    });
+  } else {
+    const regions = statesData.regions;
+    const maxShare = regions[0].mapped_share_pct;
+    titleEl.textContent = `6 Regional Zones (${statesData.month})`;
+    subEl.textContent = `South (${regions[0].mapped_share_pct}%) + West (${regions[1].mapped_share_pct}%) drive ${(regions[0].mapped_share_pct + regions[1].mapped_share_pct).toFixed(1)}% of mapped UPI volume.`;
+    listEl.innerHTML = regions
+      .map((r, idx) => {
+        const pct = Math.max(8, Math.round((r.mapped_share_pct / maxShare) * 100));
+        return `
+          <div class="rank-row">
+            <div class="rank-row-top">
+              <span class="rank-name"><span class="rank-idx">#${idx + 1}</span>${r.region} India <span class="rank-subtag">${r.states_count} states/UTs</span></span>
+              <span class="rank-nums">${r.mapped_share_pct}% <span>${r.volume_mn.toLocaleString("en-IN")}M · ₹${Math.round(r.avg_ticket_inr)}</span></span>
+            </div>
+            <div class="rank-bar-bg"><div class="rank-bar-fg" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+}
+
+function drawIndiaMapSection() {
+  if (!state.indiaGeo || !state.dataset?.states) return;
+  renderIndiaMap($("india-map-chart"), state.indiaGeo, state.dataset.states.list, {
+    metric: state.mapMetric,
+    selectedState: state.selectedState,
+    theme: state.theme,
+    onSelectState: (name) => {
+      state.selectedState = state.selectedState === name ? null : name;
+      drawIndiaMapSection();
+    },
+  });
+  renderMapSidePanel();
+}
+
+function setupIndiaMapSection() {
+  document.querySelectorAll("[data-map-metric]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.mapMetric = btn.dataset.mapMetric;
+      document.querySelectorAll("[data-map-metric]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      drawIndiaMapSection();
+    });
+  });
+
+  document.querySelectorAll("[data-map-side-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.mapSideTab = btn.dataset.mapSideTab;
+      document.querySelectorAll("[data-map-side-tab]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderMapSidePanel();
+    });
+  });
+
+  $("map-reset-btn").addEventListener("click", () => {
+    state.selectedState = null;
+    drawIndiaMapSection();
+  });
+
+  drawIndiaMapSection();
 }
 
 function drawEcosystemCharts() {
@@ -599,6 +827,7 @@ function redrawAllCharts() {
   if (!state.dataset) return;
   renderHeroBento(state.dataset);
   drawTimeline();
+  drawIndiaMapSection();
   drawEcosystemCharts();
   drawMacroCharts();
 }
@@ -626,16 +855,22 @@ function setupResizeHandler() {
 
 async function init() {
   try {
-    const resp = await fetch("./data/india-macro-upi.json");
-    if (!resp.ok) throw new Error(`Failed to load dataset (HTTP ${resp.status})`);
-    const dataset = await resp.json();
+    const [dataResp, geoResp] = await Promise.all([
+      fetch("./data/india-macro-upi.json"),
+      fetch("./data/india-states.geojson"),
+    ]);
+    if (!dataResp.ok) throw new Error(`Failed to load dataset (HTTP ${dataResp.status})`);
+    if (!geoResp.ok) throw new Error(`Failed to load India GeoJSON (HTTP ${geoResp.status})`);
+    const [dataset, indiaGeo] = await Promise.all([dataResp.json(), geoResp.json()]);
     state.dataset = dataset;
+    state.indiaGeo = indiaGeo;
 
     renderSourcesFooter(dataset);
     renderHeroBento(dataset);
     startLiveTicker(dataset.upi_monthly[dataset.upi_monthly.length - 1]);
     setupTimelineControls(dataset);
     setupComparisonCalculator(dataset);
+    setupIndiaMapSection();
     setupEcosystemSection();
     setupMacroSection(dataset);
     setupSince2020Controls();

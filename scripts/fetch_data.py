@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 """Reproducible data pipeline for India Macro & UPI Pulse.
 
-Pulls verified official public data from three primary institutions:
+Pulls verified official public data from primary institutions:
 1. National Payments Corporation of India (NPCI):
    - Monthly UPI Product Statistics (Apr 2016 - latest month)
-   - UPI Ecosystem Statistics: P2P vs P2M split, Top UPI Apps, Top Member Banks
+   - UPI Ecosystem Statistics: P2P vs P2M split, Top UPI Apps, Top Member Banks,
+     and State & District-wise UPI Volume & Value (all 36 States/UTs + districts)
 2. World Bank Open Data API v2 (India / IND, 2015 - latest year):
    - Real GDP growth, Nominal GDP (INR & USD), GDP per capita, CPI inflation,
      Internet penetration, Mobile subscriptions, Exchange rate, Population, Findex account ownership
 3. Reserve Bank of India (RBI):
    - Official National Summary Data Page (NSDP / Weekly Statistical Supplement) policy rates
+4. India States TopoJSON -> simplified 36-state GeoJSON (`udit-001/india-maps-data`)
 
 Outputs:
 - data/india-macro-upi.json
+- data/india-states.geojson
 - data/npci-upi-monthly.csv
+- data/npci-upi-states.csv
 - data/worldbank-india-macro.csv
 """
 
@@ -22,6 +26,7 @@ from __future__ import annotations
 import calendar
 import csv
 import json
+import math
 import re
 import urllib.request
 from datetime import datetime, timezone
@@ -32,6 +37,10 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
+
+INDIA_TOPOJSON_URL = (
+    "https://raw.githubusercontent.com/udit-001/india-maps-data/main/topojson/india.json"
+)
 
 MONTH_MAP = {
     "january": 1, "jan": 1,
@@ -66,11 +75,90 @@ WB_INDICATORS = {
     "account_ownership_pct": ("FX.OWN.TOTL.ZS", "Account ownership at a financial institution or mobile-money provider (% age 15+)"),
 }
 
+STATE_CANONICAL = {
+    "ANDAMAN AND NICOBAR ISLANDS": "Andaman and Nicobar Islands",
+    "ANDHRA PRADESH": "Andhra Pradesh",
+    "ARUNACHAL PRADESH": "Arunachal Pradesh",
+    "ASSAM": "Assam",
+    "BIHAR": "Bihar",
+    "CHANDIGARH": "Chandigarh",
+    "CHHATTISGARH": "Chhattisgarh",
+    "DADRA & NAGAR HAVELI & DAMAN & DIU": "Dadra and Nagar Haveli and Daman and Diu",
+    "DADRA AND NAGAR HAVELI AND DAMAN AND DIU": "Dadra and Nagar Haveli and Daman and Diu",
+    "DELHI": "Delhi",
+    "GOA": "Goa",
+    "GUJARAT": "Gujarat",
+    "HARYANA": "Haryana",
+    "HIMACHAL PRADESH": "Himachal Pradesh",
+    "JAMMU AND KASHMIR": "Jammu and Kashmir",
+    "JHARKHAND": "Jharkhand",
+    "KARNATAKA": "Karnataka",
+    "KERALA": "Kerala",
+    "LADAKH": "Ladakh",
+    "LAKSHADWEEP": "Lakshadweep",
+    "MADHYA PRADESH": "Madhya Pradesh",
+    "MAHARASHTRA": "Maharashtra",
+    "MANIPUR": "Manipur",
+    "MEGHALAYA": "Meghalaya",
+    "MIZORAM": "Mizoram",
+    "NAGALAND": "Nagaland",
+    "ODISHA": "Odisha",
+    "PUDUCHERRY": "Puducherry",
+    "PUNJAB": "Punjab",
+    "RAJASTHAN": "Rajasthan",
+    "SIKKIM": "Sikkim",
+    "TAMIL NADU": "Tamil Nadu",
+    "TELANGANA": "Telangana",
+    "TRIPURA": "Tripura",
+    "UTTAR PRADESH": "Uttar Pradesh",
+    "UTTARAKHAND": "Uttarakhand",
+    "WEST BENGAL": "West Bengal",
+}
+
+STATE_REGION = {
+    "Maharashtra": "West",
+    "Gujarat": "West",
+    "Rajasthan": "West",
+    "Goa": "West",
+    "Dadra and Nagar Haveli and Daman and Diu": "West",
+    "Karnataka": "South",
+    "Tamil Nadu": "South",
+    "Telangana": "South",
+    "Andhra Pradesh": "South",
+    "Kerala": "South",
+    "Puducherry": "South",
+    "Lakshadweep": "South",
+    "Andaman and Nicobar Islands": "South",
+    "Uttar Pradesh": "North",
+    "Delhi": "North",
+    "Haryana": "North",
+    "Punjab": "North",
+    "Uttarakhand": "North",
+    "Jammu and Kashmir": "North",
+    "Himachal Pradesh": "North",
+    "Chandigarh": "North",
+    "Ladakh": "North",
+    "Bihar": "East",
+    "West Bengal": "East",
+    "Odisha": "East",
+    "Jharkhand": "East",
+    "Madhya Pradesh": "Central",
+    "Chhattisgarh": "Central",
+    "Assam": "Northeast",
+    "Arunachal Pradesh": "Northeast",
+    "Meghalaya": "Northeast",
+    "Tripura": "Northeast",
+    "Manipur": "Northeast",
+    "Mizoram": "Northeast",
+    "Nagaland": "Northeast",
+    "Sikkim": "Northeast",
+}
+
 
 def parse_number(raw: object) -> float | None:
     if raw is None:
         return None
-    cleaned = str(raw).replace(",", "").strip()
+    cleaned = str(raw).replace(",", "").replace("%", "").strip()
     if not cleaned or cleaned in {"-", "NA", "N/A", "null"}:
         return None
     return float(cleaned)
@@ -81,9 +169,20 @@ def parse_month_label(label: str) -> tuple[int, int]:
     m = re.match(r"^([A-Za-z]+)[\s\-]+(\d{4})$", cleaned)
     if not m:
         raise ValueError(f"Unrecognized NPCI month label: {label!r}")
-    month_num = MONTH_MAP[m.group(1).lower()]
-    year_num = int(m.group(2))
-    return year_num, month_num
+    return int(m.group(2)), MONTH_MAP[m.group(1).lower()]
+
+
+def canonical_state_name(raw_name: str) -> str:
+    base = re.sub(r"\s+Total$", "", str(raw_name).strip(), flags=re.IGNORECASE).strip()
+    key = re.sub(r"\s+", " ", base).upper()
+    if key in STATE_CANONICAL:
+        return STATE_CANONICAL[key]
+    return base.title()
+
+
+def title_district(raw_name: str) -> str:
+    cleaned = re.sub(r"\s+", " ", str(raw_name or "").strip())
+    return " ".join(w.capitalize() if w.lower() not in {"and", "of"} else w.lower() for w in cleaned.split(" "))
 
 
 def fetch_npci_data() -> dict:
@@ -122,7 +221,7 @@ def fetch_npci_data() -> dict:
             FISCAL_YEARS,
         )
 
-        # 2. Ecosystem statistics: Top UPI Apps, Top Member Banks, P2P vs P2M history
+        # 2. Ecosystem statistics: Apps, Top Banks, P2P/P2M, State & District statistics
         page.goto(
             "https://www.npci.org.in/product/ecosystem-statistics/upi",
             wait_until="domcontentloaded",
@@ -140,7 +239,6 @@ def fetch_npci_data() -> dict:
                 const apps = await getJson('/api/ecosystem-statistics/get-statistics?product_name=UPI&tab_name=upi-apps&year=2026&month=Nov&page_no=1&sort_by=asc&size=15&locale=en');
                 const banks = await getJson('/api/ecosystem-statistics/get-statistics?product_name=UPI&tab_name=top-50-mem-vol-val&year=2026&month=Nov&page_no=1&sort_by=asc&size=15&locale=en');
 
-                // Fetch Nov snapshot for each year 2020-2026 plus 2026 monthly progression for P2P vs P2M
                 const p2pTargets = [
                     ['2021', 'Nov'], ['2022', 'Nov'], ['2023', 'Nov'],
                     ['2024', 'Nov'], ['2025', 'Nov'],
@@ -157,10 +255,21 @@ def fetch_npci_data() -> dict:
                         p2pRows.push({ target_year: y, target_month: m, ...items[0] });
                     }
                 }
+
+                // Fetch all statewise + districtwise rows for Nov 2026 (817 total across 9 pages)
+                const stateRows = [];
+                for (let pageNo = 1; pageNo <= 10; pageNo++) {
+                    const j = await getJson(`/api/ecosystem-statistics/get-statistics?product_name=UPI&tab_name=statewise-statistic&year=2026&month=Nov&page_no=${pageNo}&sort_by=asc&size=100&locale=en`);
+                    const batch = j?.data?.results || [];
+                    stateRows.push(...batch);
+                    if (batch.length < 100) break;
+                }
+
                 return {
                     apps: apps?.data?.results || [],
                     banks: banks?.data?.results || [],
                     p2p: p2pRows,
+                    statewise: stateRows,
                 };
             }"""
         )
@@ -196,8 +305,7 @@ def fetch_npci_data() -> dict:
 
     monthly = [by_ym[k] for k in sorted(by_ym.keys())]
 
-    # Attach exact YoY % changes
-    for idx, rec in enumerate(monthly):
+    for rec in monthly:
         prev_ym = f"{rec['year'] - 1:04d}-{rec['month']:02d}"
         prev = by_ym.get(prev_ym)
         if prev and prev["volume_mn"] > 0 and prev["value_cr"] > 0:
@@ -207,9 +315,9 @@ def fetch_npci_data() -> dict:
             rec["yoy_volume_pct"] = None
             rec["yoy_value_pct"] = None
 
-    # Clean Top UPI Apps (Nov 2026)
     latest_total_vol = monthly[-1]["volume_mn"]
     latest_total_val = monthly[-1]["value_cr"]
+
     apps_clean = []
     for a in eco["apps"][:10]:
         name = re.sub(r"\s*#\s*$", "", str(a.get("application_name", "")).strip())
@@ -227,7 +335,6 @@ def fetch_npci_data() -> dict:
             "avg_ticket_inr": round((val * 1e7) / (vol * 1e6), 2),
         })
 
-    # Clean Top Remitter Banks (Nov 2026)
     banks_clean = []
     for b in eco["banks"]:
         if b.get("is_total"):
@@ -248,7 +355,6 @@ def fetch_npci_data() -> dict:
         if len(banks_clean) >= 10:
             break
 
-    # Clean P2P vs P2M split
     p2p_clean = []
     for row in eco["p2p"]:
         y = int(row["target_year"])
@@ -278,6 +384,84 @@ def fetch_npci_data() -> dict:
         })
     p2p_clean.sort(key=lambda x: x["ym"])
 
+    # Clean Statewise & Districtwise UPI stats (Nov 2026)
+    districts_by_state: dict[str, list[dict]] = {}
+    all_districts: list[dict] = []
+    states_list: list[dict] = []
+
+    for row in eco["statewise"]:
+        raw_st = str(row.get("state_union_territory", "")).strip()
+        vol = parse_number(row.get("volume_in_mn"))
+        val = parse_number(row.get("value_in_cr"))
+        vol_share = parse_number(row.get("volume_contribution"))
+        val_share = parse_number(row.get("value_contribution"))
+        if not raw_st or vol is None or val is None or vol <= 0:
+            continue
+
+        state_name = canonical_state_name(raw_st)
+        avg_tix = round((val * 1e7) / (vol * 1e6), 2)
+
+        if raw_st.lower().endswith("total"):
+            states_list.append({
+                "state": state_name,
+                "region": STATE_REGION.get(state_name, "Other"),
+                "volume_mn": round(vol, 2),
+                "value_cr": round(val, 2),
+                "volume_share_pct": round(vol_share if vol_share is not None else (vol / latest_total_vol) * 100, 2),
+                "value_share_pct": round(val_share if val_share is not None else (val / latest_total_val) * 100, 2),
+                "avg_ticket_inr": avg_tix,
+            })
+        else:
+            dist_name = title_district(row.get("district", ""))
+            if not dist_name or dist_name.lower() in {"others", "other", "unclassified"}:
+                continue
+            d_entry = {
+                "district": dist_name,
+                "state": state_name,
+                "volume_mn": round(vol, 2),
+                "value_cr": round(val, 2),
+                "volume_share_pct": round(vol_share if vol_share is not None else (vol / latest_total_vol) * 100, 2),
+                "avg_ticket_inr": avg_tix,
+            }
+            districts_by_state.setdefault(state_name, []).append(d_entry)
+            all_districts.append(d_entry)
+
+    states_list.sort(key=lambda x: x["volume_mn"], reverse=True)
+    for idx, st in enumerate(states_list, start=1):
+        st["rank"] = idx
+        d_list = sorted(districts_by_state.get(st["state"], []), key=lambda x: x["volume_mn"], reverse=True)
+        st["district_count"] = len(d_list)
+        st["top_districts"] = d_list[:6]
+
+    all_districts.sort(key=lambda x: x["volume_mn"], reverse=True)
+    top_districts_india = [
+        {"rank": idx, **d} for idx, d in enumerate(all_districts[:15], start=1)
+    ]
+
+    # Regional aggregations across the 6 Indian regions
+    region_buckets: dict[str, dict] = {}
+    mapped_vol_total = sum(s["volume_mn"] for s in states_list)
+    mapped_val_total = sum(s["value_cr"] for s in states_list)
+    for st in states_list:
+        reg = st["region"]
+        b = region_buckets.setdefault(reg, {"region": reg, "states_count": 0, "volume_mn": 0.0, "value_cr": 0.0})
+        b["states_count"] += 1
+        b["volume_mn"] += st["volume_mn"]
+        b["value_cr"] += st["value_cr"]
+
+    regions_list = []
+    for b in region_buckets.values():
+        regions_list.append({
+            "region": b["region"],
+            "states_count": b["states_count"],
+            "volume_mn": round(b["volume_mn"], 2),
+            "value_cr": round(b["value_cr"], 2),
+            "mapped_share_pct": round((b["volume_mn"] / mapped_vol_total) * 100, 2),
+            "national_share_pct": round((b["volume_mn"] / latest_total_vol) * 100, 2),
+            "avg_ticket_inr": round((b["value_cr"] * 1e7) / (b["volume_mn"] * 1e6), 2),
+        })
+    regions_list.sort(key=lambda x: x["volume_mn"], reverse=True)
+
     return {
         "monthly": monthly,
         "ecosystem_month": monthly[-1]["label"],
@@ -285,7 +469,114 @@ def fetch_npci_data() -> dict:
         "top_apps": apps_clean,
         "top_banks": banks_clean,
         "p2p_p2m": p2p_clean,
+        "states": {
+            "month": monthly[-1]["label"],
+            "ym": monthly[-1]["ym"],
+            "states_count": len(states_list),
+            "districts_mapped": len(all_districts),
+            "mapped_volume_mn": round(mapped_vol_total, 2),
+            "mapped_value_cr": round(mapped_val_total, 2),
+            "mapped_volume_pct_of_national": round((mapped_vol_total / latest_total_vol) * 100, 2),
+            "list": states_list,
+            "top_districts": top_districts_india,
+            "regions": regions_list,
+        },
     }
+
+
+def _dp_simplify(pts: list[list[float]], tol: float) -> list[list[float]]:
+    if len(pts) <= 4:
+        return pts
+    tol_sq = tol * tol
+    keep = [False] * len(pts)
+    keep[0] = True
+    keep[-1] = True
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop()
+        ax, ay = pts[a]
+        bx, by = pts[b]
+        dx, dy = bx - ax, by - ay
+        denom = dx * dx + dy * dy
+        max_d = -1.0
+        idx = -1
+        for i in range(a + 1, b):
+            px, py = pts[i]
+            if denom == 0:
+                d = (px - ax) ** 2 + (py - ay) ** 2
+            else:
+                t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / denom))
+                cx, cy = ax + t * dx, ay + t * dy
+                d = (px - cx) ** 2 + (py - cy) ** 2
+            if d > max_d:
+                max_d = d
+                idx = i
+        if max_d > tol_sq and idx != -1:
+            keep[idx] = True
+            stack.append((a, idx))
+            stack.append((idx, b))
+    simplified = [pts[i] for i in range(len(pts)) if keep[i]]
+    return simplified if len(simplified) >= 4 else pts
+
+
+def fetch_and_build_india_geojson() -> dict:
+    """Download India TopoJSON (36 States/UTs) and decode into a simplified GeoJSON."""
+    req = urllib.request.Request(INDIA_TOPOJSON_URL, headers={"User-Agent": "Mozilla/5.0"})
+    topo = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"))
+
+    scale = topo["transform"]["scale"]
+    translate = topo["transform"]["translate"]
+
+    decoded_arcs: list[list[list[float]]] = []
+    for arc in topo["arcs"]:
+        x = y = 0.0
+        coords = []
+        for dx, dy in arc:
+            x += dx
+            y += dy
+            coords.append([round(x * scale[0] + translate[0], 3), round(y * scale[1] + translate[1], 3)])
+        decoded_arcs.append(coords)
+
+    def stitch_ring(arc_indices: list[int]) -> list[list[float]]:
+        ring: list[list[float]] = []
+        for idx in arc_indices:
+            arc = decoded_arcs[idx] if idx >= 0 else list(reversed(decoded_arcs[~idx]))
+            if ring and arc and ring[-1] == arc[0]:
+                ring.extend(arc[1:])
+            else:
+                ring.extend(arc)
+        if ring and ring[0] != ring[-1]:
+            ring.append(ring[0])
+        simplified = _dp_simplify(ring, tol=0.028)
+        if simplified and simplified[0] != simplified[-1]:
+            simplified.append(simplified[0])
+        return simplified
+
+    features = []
+    for geom in topo["objects"]["states"]["geometries"]:
+        props = geom.get("properties", {})
+        st_name = canonical_state_name(props.get("st_nm", ""))
+        gtype = geom["type"]
+        if gtype == "Polygon":
+            coords = [stitch_ring(ring) for ring in geom["arcs"]]
+            out_geom = {"type": "Polygon", "coordinates": coords}
+        elif gtype == "MultiPolygon":
+            polys = []
+            for poly in geom["arcs"]:
+                rings = [stitch_ring(ring) for ring in poly]
+                if len(rings[0]) >= 4:
+                    polys.append(rings)
+            out_geom = {"type": "MultiPolygon", "coordinates": polys}
+        else:
+            continue
+
+        features.append({
+            "type": "Feature",
+            "properties": {"name": st_name, "st_code": props.get("st_code", "")},
+            "geometry": out_geom,
+        })
+
+    return {"type": "FeatureCollection", "features": features}
 
 
 def fetch_world_bank_data() -> dict:
@@ -305,13 +596,9 @@ def fetch_world_bank_data() -> dict:
                 continue
             yr = int(entry["date"])
             rec = by_year.setdefault(yr, {"year": yr})
-            if field in {"gdp_nominal_inr", "gdp_nominal_usd", "population"}:
-                rec[field] = round(float(val), 2)
-            else:
-                rec[field] = round(float(val), 2)
+            rec[field] = round(float(val), 2)
 
     annual = [by_year[y] for y in sorted(by_year.keys())]
-    # Add derived GDP in lakh crore INR for direct Indian macro comparison
     for rec in annual:
         if rec.get("gdp_nominal_inr"):
             rec["gdp_nominal_lakh_cr"] = round(rec["gdp_nominal_inr"] / 1e12, 2)
@@ -459,7 +746,7 @@ def build_annual_combined(monthly: list[dict], wb_annual: list[dict]) -> list[di
     return combined
 
 
-def write_outputs(npci: dict, wb: dict, rbi: dict, annual: list[dict]) -> None:
+def write_outputs(npci: dict, wb: dict, rbi: dict, annual: list[dict], geojson: dict) -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     dataset = {
@@ -472,30 +759,32 @@ def write_outputs(npci: dict, wb: dict, rbi: dict, annual: list[dict]) -> None:
                 "macro_start_year": wb["annual"][0]["year"],
                 "macro_end_year": wb["annual"][-1]["year"],
                 "ecosystem_snapshot": npci["ecosystem_month"],
+                "states_count": npci["states"]["states_count"],
+                "districts_mapped": npci["states"]["districts_mapped"],
                 "rbi_rates_as_of": rbi["as_of"],
             },
             "sources": [
                 {
                     "id": "npci_upi_monthly",
-                    "name": "National Payments Corporation of India (NPCI) — UPI Product Statistics",
+                    "name": "National Payments Corporation of India (NPCI): UPI Product Statistics",
                     "url": "https://www.npci.org.in/product/upi/product-statistics",
-                    "coverage": f"{npci['monthly'][0]['label']} – {npci['monthly'][-1]['label']} ({len(npci['monthly'])} monthly observations)",
+                    "coverage": f"{npci['monthly'][0]['label']} to {npci['monthly'][-1]['label']} ({len(npci['monthly'])} monthly observations)",
                 },
                 {
                     "id": "npci_upi_ecosystem",
-                    "name": "National Payments Corporation of India (NPCI) — UPI Ecosystem Statistics (Apps, Banks, P2P/P2M)",
+                    "name": "National Payments Corporation of India (NPCI): UPI Ecosystem & State/District Statistics",
                     "url": "https://www.npci.org.in/product/ecosystem-statistics/upi",
-                    "coverage": f"{npci['ecosystem_month']} snapshot & P2P/P2M history",
+                    "coverage": f"{npci['ecosystem_month']} snapshot (36 States/UTs, {npci['states']['districts_mapped']} districts, Apps, Banks, P2P/P2M)",
                 },
                 {
                     "id": "world_bank_india",
                     "name": "World Bank Open Data API v2 (India WDI: MoSPI National Accounts, IMF IFS CPI, ITU, Global Findex)",
                     "url": "https://api.worldbank.org/v2/country/IND",
-                    "coverage": f"{wb['annual'][0]['year']} – {wb['annual'][-1]['year']} (World Bank update: {wb['last_updated']})",
+                    "coverage": f"{wb['annual'][0]['year']} to {wb['annual'][-1]['year']} (World Bank update: {wb['last_updated']})",
                 },
                 {
                     "id": "rbi_nsdp",
-                    "name": "Reserve Bank of India (RBI) — National Summary Data Page (Weekly Statistical Supplement)",
+                    "name": "Reserve Bank of India (RBI): National Summary Data Page (Weekly Statistical Supplement)",
                     "url": rbi["source_url"],
                     "coverage": f"As of {rbi['as_of']}",
                 },
@@ -510,13 +799,16 @@ def write_outputs(npci: dict, wb: dict, rbi: dict, annual: list[dict]) -> None:
             "top_banks": npci["top_banks"],
             "p2p_p2m": npci["p2p_p2m"],
         },
+        "states": npci["states"],
         "rbi_snapshot": rbi,
     }
 
     json_path = DATA_DIR / "india-macro-upi.json"
     json_path.write_text(json.dumps(dataset, indent=2) + "\n", encoding="utf-8")
 
-    # Export clean CSVs for transparency and direct reuse
+    geo_path = DATA_DIR / "india-states.geojson"
+    geo_path.write_text(json.dumps(geojson, separators=(",", ":")), encoding="utf-8")
+
     upi_csv = DATA_DIR / "npci-upi-monthly.csv"
     with upi_csv.open("w", newline="", encoding="utf-8") as f:
         fields = [
@@ -527,6 +819,16 @@ def write_outputs(npci: dict, wb: dict, rbi: dict, annual: list[dict]) -> None:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
         w.writerows(npci["monthly"])
+
+    states_csv = DATA_DIR / "npci-upi-states.csv"
+    with states_csv.open("w", newline="", encoding="utf-8") as f:
+        fields = [
+            "rank", "state", "region", "volume_mn", "value_cr",
+            "volume_share_pct", "value_share_pct", "avg_ticket_inr", "district_count",
+        ]
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(npci["states"]["list"])
 
     macro_csv = DATA_DIR / "worldbank-india-macro.csv"
     with macro_csv.open("w", newline="", encoding="utf-8") as f:
@@ -540,26 +842,35 @@ def write_outputs(npci: dict, wb: dict, rbi: dict, annual: list[dict]) -> None:
         w.writerows(wb["annual"])
 
     print(f"Wrote {json_path} ({json_path.stat().st_size:,} bytes)")
+    print(f"Wrote {geo_path} ({geo_path.stat().st_size:,} bytes, {len(geojson['features'])} features)")
     print(f"Wrote {upi_csv} ({len(npci['monthly'])} rows)")
+    print(f"Wrote {states_csv} ({len(npci['states']['list'])} rows)")
     print(f"Wrote {macro_csv} ({len(wb['annual'])} rows)")
 
 
 def main() -> None:
-    print("Fetching NPCI official UPI statistics...")
+    print("Fetching NPCI official UPI product, ecosystem, and state/district statistics...")
     npci = fetch_npci_data()
-    print(f"  NPCI monthly rows: {len(npci['monthly'])} ({npci['monthly'][0]['ym']} to {npci['monthly'][-1]['ym']})")
-    print(f"  NPCI top apps: {len(npci['top_apps'])}, top banks: {len(npci['top_banks'])}, P2P/P2M rows: {len(npci['p2p_p2m'])}")
+    print(f"  Monthly rows: {len(npci['monthly'])} ({npci['monthly'][0]['ym']} to {npci['monthly'][-1]['ym']})")
+    print(f"  States/UTs: {npci['states']['states_count']} | Districts mapped: {npci['states']['districts_mapped']}")
+
+    print("Building simplified 36-state India GeoJSON...")
+    geojson = fetch_and_build_india_geojson()
+    geo_names = {f["properties"]["name"] for f in geojson["features"]}
+    npci_names = {s["state"] for s in npci["states"]["list"]}
+    missing = npci_names - geo_names
+    extra = geo_names - npci_names
+    print(f"  GeoJSON features: {len(geo_names)} | missing={missing} | extra={extra}")
+    assert not missing and not extra, f"State name mismatch: missing={missing}, extra={extra}"
 
     print("Fetching World Bank Open Data API (India)...")
     wb = fetch_world_bank_data()
-    print(f"  World Bank years: {wb['annual'][0]['year']} to {wb['annual'][-1]['year']} (updated {wb['last_updated']})")
 
     print("Fetching RBI Official NSDP key policy rates...")
     rbi = fetch_rbi_rates()
-    print(f"  RBI NSDP date: {rbi['as_of']}, rates captured: {list(rbi['rates'].keys())}")
 
     annual = build_annual_combined(npci["monthly"], wb["annual"])
-    write_outputs(npci, wb, rbi, annual)
+    write_outputs(npci, wb, rbi, annual, geojson)
 
 
 if __name__ == "__main__":
