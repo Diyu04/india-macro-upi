@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Macro Analyst &amp; Open Data — India Macro &amp; UPI Pulse</title>
   <meta name="description" content="Grounded Zero-Key AI Macro Analyst + optional Google Gemini BYOK mode and official NPCI/World Bank/RBI open-data downloads." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://diyu04.github.io/india-macro-upi/analyst.html" />
+  <meta property="og:title" content="AI Macro Analyst & Open Data — India Macro & UPI Pulse" />
+  <meta property="og:description" content="Ask plain-English questions about 128 months of India UPI, 36 states, GDP, CPI inflation & RBI policy rates." />
+  <meta property="og:image" content="https://diyu04.github.io/india-macro-upi/assets/og-pulse.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI Macro Analyst & Open Data — India Macro & UPI Pulse" />
+  <meta name="twitter:description" content="Ask plain-English questions about 128 months of India UPI, 36 states, GDP, CPI inflation & RBI policy rates." />
+  <meta name="twitter:image" content="https://diyu04.github.io/india-macro-upi/assets/og-pulse.png" />
   <script>
     (function () {
       var t = localStorage.getItem("india_macro_theme");
@@ -44,6 +55,16 @@
         <div class="live-pill" title="Official NPCI Nov 2026 pace: 823.83M txns/day">
           <span class="pulse-dot"></span>
           <span>9,535/sec</span>
+        </div>
+        <div class="share-wrap">
+          <button type="button" class="icon-btn" id="share-toggle" aria-label="Share page" aria-expanded="false" title="Share on X or LinkedIn">
+            <i data-lucide="share-2"></i>
+          </button>
+          <div class="share-menu" id="share-menu" hidden>
+            <a id="share-x" class="share-item" target="_blank" rel="noopener noreferrer"><i data-lucide="send"></i><span>Share on X</span></a>
+            <a id="share-linkedin" class="share-item" target="_blank" rel="noopener noreferrer"><i data-lucide="linkedin"></i><span>Share on LinkedIn</span></a>
+            <button type="button" id="share-copy" class="share-item"><i data-lucide="link"></i><span>Copy Link</span></button>
+          </div>
         </div>
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch theme" title="Switch theme">
           <i data-lucide="sun" class="theme-icon-sun"></i>

@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>India Macro &amp; UPI Pulse — Digital Money Velocity</title>
   <meta name="description" content="Interactive 10-year UPI explorer with live pace ticker, 86.8% GDP radial gauge, and YoY growth calculator." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://diyu04.github.io/india-macro-upi/" />
+  <meta property="og:title" content="India Macro & UPI Pulse — 10 Years of Digital Money Velocity" />
+  <meta property="og:description" content="128 months of official NPCI UPI stats (24.7B txns/mo, 86.8% of GDP), 36-state map, World Bank macro & RBI rates." />
+  <meta property="og:image" content="https://diyu04.github.io/india-macro-upi/assets/og-pulse.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="India Macro & UPI Pulse — 10 Years of Digital Money Velocity" />
+  <meta name="twitter:description" content="128 months of official NPCI UPI stats (24.7B txns/mo, 86.8% of GDP), 36-state map, World Bank macro & RBI rates." />
+  <meta name="twitter:image" content="https://diyu04.github.io/india-macro-upi/assets/og-pulse.png" />
   <script>
     (function () {
       var t = localStorage.getItem("india_macro_theme");
@@ -45,6 +56,16 @@
         <div class="live-pill" title="Official NPCI Nov 2026 pace: 823.83M txns/day">
           <span class="pulse-dot"></span>
           <span>9,535/sec</span>
+        </div>
+        <div class="share-wrap">
+          <button type="button" class="icon-btn" id="share-toggle" aria-label="Share page" aria-expanded="false" title="Share on X or LinkedIn">
+            <i data-lucide="share-2"></i>
+          </button>
+          <div class="share-menu" id="share-menu" hidden>
+            <a id="share-x" class="share-item" target="_blank" rel="noopener noreferrer"><i data-lucide="send"></i><span>Share on X</span></a>
+            <a id="share-linkedin" class="share-item" target="_blank" rel="noopener noreferrer"><i data-lucide="linkedin"></i><span>Share on LinkedIn</span></a>
+            <button type="button" id="share-copy" class="share-item"><i data-lucide="link"></i><span>Copy Link</span></button>
+          </div>
         </div>
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch theme" title="Switch theme">
           <i data-lucide="sun" class="theme-icon-sun"></i>
@@ -119,6 +140,9 @@
             <input type="checkbox" id="timeline-log-toggle" />
             <span>Log</span>
           </label>
+          <button type="button" class="export-btn" data-export-chart="timeline-chart" data-export-title="UPI 10-Year Explosion (Apr 2016 – Nov 2026)" data-export-file="india-upi-timeline.png">
+            <i data-lucide="download"></i> PNG
+          </button>
         </div>
       </div>
 

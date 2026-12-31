@@ -802,6 +802,158 @@ function setupThemeToggle() {
   });
 }
 
+const PAGE_SHARE_META = {
+  pulse: {
+    url: "https://diyu04.github.io/india-macro-upi/",
+    text: "India's UPI surged from 17.1% of nominal GDP (2020) to 86.8% (2025) and now processes ~9,535 transactions every second. Interactive 10-year NPCI + World Bank + RBI explorer:",
+  },
+  map: {
+    url: "https://diyu04.github.io/india-macro-upi/map.html",
+    text: "Interactive 36-State & 780-District India UPI Map (official NPCI Nov 2026 data): Bengaluru Urban (#1 at 709.5M txns) edges out Mumbai Suburban (668.4M). Explore your state:",
+  },
+  ecosystem: {
+    url: "https://diyu04.github.io/india-macro-upi/ecosystem.html",
+    text: "Why did India's average UPI ticket fall 31% since 2021? Merchant (P2M) scans jumped from 39.1% to 62.6% (avg Rs 620), while PhonePe + GPay hold 76.3% share:",
+  },
+  macro: {
+    url: "https://diyu04.github.io/india-macro-upi/macro.html",
+    text: "India Macro vs Digital Reality: CPI inflation cooled from 6.70% (2022) to 2.40% (2025) while real GDP grew 7.82% and UPI hit 86.8% of nominal GDP:",
+  },
+  analyst: {
+    url: "https://diyu04.github.io/india-macro-upi/analyst.html",
+    text: "Ask plain-English questions about 10 years of India's UPI, state/district rankings, GDP, inflation & RBI rates (Zero-Key Local AI + open CSVs):",
+  },
+};
+
+function setupShareMenu() {
+  const trigger = $("share-toggle");
+  const menu = $("share-menu");
+  if (!trigger || !menu) return;
+
+  const meta = PAGE_SHARE_META[state.page] || PAGE_SHARE_META.pulse;
+  const shareUrl = window.location.protocol.startsWith("http") && !window.location.hostname.includes("127.0.0.1") && !window.location.hostname.includes("localhost")
+    ? window.location.href
+    : meta.url;
+
+  const xLink = $("share-x");
+  const liLink = $("share-linkedin");
+  const copyBtn = $("share-copy");
+
+  if (xLink) {
+    xLink.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(meta.text)}&url=${encodeURIComponent(shareUrl)}`;
+  }
+  if (liLink) {
+    liLink.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+  }
+
+  trigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isHidden = menu.hidden;
+    menu.hidden = !isHidden;
+    trigger.setAttribute("aria-expanded", isHidden ? "true" : "false");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!menu.hidden && !menu.contains(e.target) && e.target !== trigger) {
+      menu.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+      } catch (_err) {
+        const tmp = document.createElement("textarea");
+        tmp.value = shareUrl;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        tmp.remove();
+      }
+      const label = copyBtn.querySelector("span");
+      if (label) {
+        const prev = label.textContent;
+        label.textContent = "Link copied!";
+        setTimeout(() => { label.textContent = prev; menu.hidden = true; }, 1200);
+      }
+    });
+  }
+}
+
+function exportChartPng(chartDomId, titleText, filename) {
+  const el = $(chartDomId);
+  if (!el || !window.echarts) return;
+  const inst = window.echarts.getInstanceByDom(el);
+  if (!inst) return;
+
+  const isLight = state.theme === "light";
+  const bg = isLight ? "#ffffff" : "#0b1120";
+  const fg = isLight ? "#0f172a" : "#f8fafc";
+  const muted = isLight ? "#64748b" : "#94a3b8";
+
+  const chartDataUrl = inst.getDataURL({
+    type: "png",
+    pixelRatio: 2,
+    backgroundColor: bg,
+  });
+
+  const img = new Image();
+  img.onload = () => {
+    const padX = 48;
+    const headerH = 96;
+    const footerH = 56;
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width + padX * 2;
+    canvas.height = img.height + headerH + footerH;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Top saffron-emerald accent bar
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+    grad.addColorStop(0, "#f97316");
+    grad.addColorStop(1, "#10b981");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, 8);
+
+    ctx.fillStyle = "#f97316";
+    ctx.font = "700 20px 'JetBrains Mono', monospace";
+    ctx.fillText("INDIA MACRO & UPI PULSE", padX, 44);
+
+    ctx.fillStyle = fg;
+    ctx.font = "800 30px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(titleText, padX, 80);
+
+    ctx.drawImage(img, padX, headerH);
+
+    ctx.fillStyle = muted;
+    ctx.font = "500 18px 'JetBrains Mono', monospace";
+    ctx.fillText("Official Data: NPCI · World Bank · RBI", padX, canvas.height - 20);
+    ctx.textAlign = "right";
+    ctx.fillText("diyu04.github.io/india-macro-upi", canvas.width - padX, canvas.height - 20);
+
+    const link = document.createElement("a");
+    link.download = filename;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+  img.src = chartDataUrl;
+}
+
+function setupExportButtons() {
+  document.querySelectorAll("[data-export-chart]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const domId = btn.dataset.exportChart;
+      const title = btn.dataset.exportTitle || "India Macro & UPI Pulse";
+      const file = btn.dataset.exportFile || "india-macro-upi-chart.png";
+      exportChartPng(domId, title, file);
+    });
+  });
+}
+
 function setupResizeHandler() {
   let timer = null;
   window.addEventListener("resize", () => {
@@ -848,6 +1000,8 @@ async function init() {
     }
 
     setupThemeToggle();
+    setupShareMenu();
+    setupExportButtons();
     setupResizeHandler();
     hydrateIcons();
   } catch (err) {

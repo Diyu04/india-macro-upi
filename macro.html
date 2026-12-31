@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Macro vs Digital Reality — India Macro &amp; UPI Pulse</title>
   <meta name="description" content="India real GDP growth, CPI inflation, UPI share of nominal GDP, RBI policy rates, and post-2020 structural shifts." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://diyu04.github.io/india-macro-upi/macro.html" />
+  <meta property="og:title" content="India Macro vs Digital Reality (2017–2025) & RBI Policy Pulse" />
+  <meta property="og:description" content="CPI inflation cooled from 6.70% (2022) to 2.40% (2025) while real GDP grew 7.82% and UPI hit 86.8% of nominal GDP." />
+  <meta property="og:image" content="https://diyu04.github.io/india-macro-upi/assets/og-macro.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="India Macro vs Digital Reality (2017–2025) & RBI Policy Pulse" />
+  <meta name="twitter:description" content="CPI inflation cooled from 6.70% (2022) to 2.40% (2025) while real GDP grew 7.82% and UPI hit 86.8% of nominal GDP." />
+  <meta name="twitter:image" content="https://diyu04.github.io/india-macro-upi/assets/og-macro.png" />
   <script>
     (function () {
       var t = localStorage.getItem("india_macro_theme");
@@ -46,6 +57,16 @@
           <span class="pulse-dot"></span>
           <span>9,535/sec</span>
         </div>
+        <div class="share-wrap">
+          <button type="button" class="icon-btn" id="share-toggle" aria-label="Share page" aria-expanded="false" title="Share on X or LinkedIn">
+            <i data-lucide="share-2"></i>
+          </button>
+          <div class="share-menu" id="share-menu" hidden>
+            <a id="share-x" class="share-item" target="_blank" rel="noopener noreferrer"><i data-lucide="send"></i><span>Share on X</span></a>
+            <a id="share-linkedin" class="share-item" target="_blank" rel="noopener noreferrer"><i data-lucide="linkedin"></i><span>Share on LinkedIn</span></a>
+            <button type="button" id="share-copy" class="share-item"><i data-lucide="link"></i><span>Copy Link</span></button>
+          </div>
+        </div>
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch theme" title="Switch theme">
           <i data-lucide="sun" class="theme-icon-sun"></i>
           <i data-lucide="moon" class="theme-icon-moon"></i>
@@ -69,9 +90,14 @@
 
     <div class="split-grid">
       <div class="glass-card">
-        <div class="card-head">
-          <h3>Real GDP vs CPI Inflation (%)</h3>
-          <p class="card-sub">2025 Goldilocks: <strong>+7.82% GDP</strong> · <strong>2.40% CPI</strong></p>
+        <div class="card-head card-head-split">
+          <div>
+            <h3>Real GDP vs CPI Inflation (%)</h3>
+            <p class="card-sub">2025 Goldilocks: <strong>+7.82% GDP</strong> · <strong>2.40% CPI</strong></p>
+          </div>
+          <button type="button" class="export-btn" data-export-chart="macro-rates-chart" data-export-title="India Real GDP Growth vs CPI Inflation (2017–2025)" data-export-file="india-gdp-cpi.png">
+            <i data-lucide="download"></i> PNG
+          </button>
         </div>
         <div id="macro-rates-chart" class="echarts-box echarts-med"></div>
         <div class="card-foot">World Bank Open Data API (NY.GDP.MKTP.KD.ZG &amp; FP.CPI.TOTL.ZG)</div>
@@ -83,9 +109,14 @@
             <h3>UPI Scale vs Economy</h3>
             <p class="card-sub"><strong>0.3% → 86.8%</strong> of Nominal GDP</p>
           </div>
-          <div class="segmented subtle">
-            <button type="button" class="seg-btn active" data-digital-mode="gdp">% GDP</button>
-            <button type="button" class="seg-btn" data-digital-mode="inclusion">Internet</button>
+          <div class="card-head-actions">
+            <div class="segmented subtle">
+              <button type="button" class="seg-btn active" data-digital-mode="gdp">% GDP</button>
+              <button type="button" class="seg-btn" data-digital-mode="inclusion">Internet</button>
+            </div>
+            <button type="button" class="export-btn" data-export-chart="digital-share-chart" data-export-title="India UPI Annual Value as % of Nominal GDP" data-export-file="india-upi-pct-gdp.png">
+              <i data-lucide="download"></i> PNG
+            </button>
           </div>
         </div>
         <div id="digital-share-chart" class="echarts-box echarts-med"></div>
