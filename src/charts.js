@@ -1,454 +1,810 @@
 /**
- * Editorial Chart.js renderers inspired by Our World in Data and The Economist.
- * Requires Chart.js v4 loaded globally via CDN.
+ * High-craft Apache ECharts 5 renderers for India Macro & UPI Pulse.
+ * Supports live Dark & Light theme switching, gradient fills, milestone pins,
+ * in-chart DataZoom brush, radial GDP gauge, sparklines, and bubble maps.
  */
 
-const PALETTE = {
-  crimson: "#C81E1E",
-  crimsonSoft: "rgba(200, 30, 30, 0.12)",
-  navy: "#102A43",
-  navySoft: "rgba(16, 42, 67, 0.10)",
-  teal: "#0F766E",
-  tealSoft: "rgba(15, 118, 110, 0.14)",
-  amber: "#B45309",
-  amberSoft: "rgba(180, 83, 9, 0.14)",
-  slate: "#627D98",
-  grid: "#E8E4DC",
-  ink: "#1E293B",
-};
-
-const FONT_SANS = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-const FONT_MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace";
-
-function baseOptions(yTitle, extra = {}) {
+function getThemeTokens(theme = "dark") {
+  const isLight = theme === "light";
   return {
-    responsive: true,
-    maintainAspectRatio: false,
-    interaction: { mode: "index", intersect: false },
-    plugins: {
-      legend: {
-        display: true,
-        position: "top",
-        align: "start",
-        labels: {
-          boxWidth: 12,
-          boxHeight: 12,
-          usePointStyle: true,
-          pointStyle: "circle",
-          padding: 16,
-          color: PALETTE.ink,
-          font: { family: FONT_SANS, size: 12, weight: "600" },
-        },
-      },
-      tooltip: {
-        backgroundColor: "#102A43",
-        titleColor: "#FFFFFF",
-        bodyColor: "#F1F5F9",
-        borderColor: "#334E68",
-        borderWidth: 1,
-        padding: 12,
-        cornerRadius: 6,
-        titleFont: { family: FONT_SANS, size: 12, weight: "700" },
-        bodyFont: { family: FONT_MONO, size: 12 },
-      },
-    },
-    scales: {
-      x: {
-        grid: { display: false },
-        border: { color: "#CBD5E1" },
-        ticks: {
-          color: PALETTE.slate,
-          font: { family: FONT_SANS, size: 11 },
-          maxRotation: 0,
-          autoSkip: true,
-          maxTicksLimit: 10,
-        },
-      },
-      y: {
-        grid: { color: PALETTE.grid, drawTicks: false },
-        border: { display: false },
-        title: {
-          display: Boolean(yTitle),
-          text: yTitle,
-          color: PALETTE.slate,
-          font: { family: FONT_SANS, size: 11, weight: "600" },
-        },
-        ticks: {
-          color: PALETTE.slate,
-          font: { family: FONT_MONO, size: 11 },
-          padding: 8,
-        },
-      },
-    },
-    ...extra,
+    isLight,
+    text: isLight ? "#0f172a" : "#f1f5f9",
+    muted: isLight ? "#64748b" : "#94a3b8",
+    grid: isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(148, 163, 184, 0.12)",
+    axis: isLight ? "rgba(15, 23, 42, 0.2)" : "rgba(148, 163, 184, 0.25)",
+    tooltipBg: isLight ? "rgba(15, 23, 42, 0.94)" : "rgba(9, 14, 28, 0.94)",
+    tooltipBorder: isLight ? "rgba(15, 23, 42, 0.15)" : "rgba(148, 163, 184, 0.25)",
+    saffron: "#f97316",
+    emerald: "#10b981",
+    cyan: "#38bdf8",
+    indigo: "#818cf8",
+    rose: "#f43f5e",
+    amber: "#f59e0b",
+    zoomBg: isLight ? "rgba(15, 23, 42, 0.04)" : "rgba(148, 163, 184, 0.08)",
+    zoomFill: isLight ? "rgba(249, 115, 22, 0.16)" : "rgba(249, 115, 22, 0.2)",
   };
 }
 
-export function renderTimelineChart(canvas, existingChart, rows, metricKey, useLogScale = false) {
-  if (existingChart) existingChart.destroy();
+const APP_BRAND_COLORS = {
+  PhonePe: "#8b5cf6",
+  GooglePay: "#38bdf8",
+  Paytm: "#06b6d4",
+  Navi: "#10b981",
+  "super.money": "#f59e0b",
+  BHIM: "#f97316",
+  "FamApp by Trio": "#ec4899",
+  Whatsapp: "#22c55e",
+  "Kotak Mahindra Bank Apps": "#ef4444",
+  Cred: "#eab308",
+};
+
+function getOrCreateChart(el) {
+  const existing = window.echarts.getInstanceByDom(el);
+  if (existing) return existing;
+  return window.echarts.init(el, null, { renderer: "canvas" });
+}
+
+function baseTooltip(t, trigger = "axis") {
+  return {
+    trigger,
+    backgroundColor: t.tooltipBg,
+    borderColor: t.tooltipBorder,
+    borderWidth: 1,
+    padding: [10, 14],
+    textStyle: {
+      color: "#f8fafc",
+      fontFamily: "'JetBrains Mono', monospace",
+      fontSize: 12,
+    },
+    axisPointer: {
+      type: "line",
+      lineStyle: { color: t.saffron, width: 1.5, type: "dashed" },
+    },
+  };
+}
+
+export function renderSparkline(el, values, colorHex, theme = "dark") {
+  const chart = getOrCreateChart(el);
+  chart.setOption(
+    {
+      animationDuration: 700,
+      grid: { left: 2, right: 2, top: 6, bottom: 2 },
+      xAxis: { type: "category", show: false, data: values.map((_, i) => i) },
+      yAxis: { type: "value", show: false, min: "dataMin", max: "dataMax" },
+      tooltip: { show: false },
+      series: [
+        {
+          type: "line",
+          data: values,
+          smooth: 0.35,
+          symbol: "none",
+          lineStyle: { width: 2.2, color: colorHex },
+          areaStyle: {
+            color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: `${colorHex}55` },
+              { offset: 1, color: `${colorHex}02` },
+            ]),
+          },
+        },
+      ],
+    },
+    true
+  );
+  return chart;
+}
+
+export function renderGdpGauge(el, pctValue, theme = "dark") {
+  const t = getThemeTokens(theme);
+  const chart = getOrCreateChart(el);
+  chart.setOption(
+    {
+      animationDuration: 1200,
+      series: [
+        {
+          type: "gauge",
+          startAngle: 210,
+          endAngle: -30,
+          min: 0,
+          max: 100,
+          radius: "96%",
+          center: ["50%", "58%"],
+          progress: {
+            show: true,
+            roundCap: true,
+            width: 14,
+            itemStyle: {
+              color: new window.echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                { offset: 0, color: t.saffron },
+                { offset: 0.55, color: t.amber },
+                { offset: 1, color: t.emerald },
+              ]),
+            },
+          },
+          pointer: { show: false },
+          axisLine: {
+            roundCap: true,
+            lineStyle: {
+              width: 14,
+              color: [[1, t.isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.14)"]],
+            },
+          },
+          axisTick: { show: false },
+          splitLine: { show: false },
+          axisLabel: { show: false },
+          title: {
+            offsetCenter: [0, "24%"],
+            color: t.muted,
+            fontSize: 11,
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            fontWeight: 600,
+          },
+          detail: {
+            valueAnimation: true,
+            offsetCenter: [0, "-6%"],
+            fontSize: 34,
+            fontWeight: 800,
+            fontFamily: "'JetBrains Mono', monospace",
+            color: t.text,
+            formatter: (v) => `${v.toFixed(1)}%`,
+          },
+          data: [{ value: pctValue, name: "of 2025 Nominal GDP" }],
+        },
+      ],
+    },
+    true
+  );
+  return chart;
+}
+
+export function renderTimelineChart(
+  el,
+  rows,
+  metricKey,
+  { useLogScale = false, startPct = 0, endPct = 100, theme = "dark", onZoomChange = null } = {}
+) {
+  const t = getThemeTokens(theme);
+  const chart = getOrCreateChart(el);
 
   const configs = {
     volume: {
-      label: "Monthly UPI Volume (Billion txns)",
-      yTitle: "Billion Transactions",
-      color: PALETTE.teal,
-      fill: PALETTE.tealSoft,
+      name: "Monthly UPI Volume (Billion txns)",
+      unit: "Bn",
+      color: t.emerald,
+      gradEnd: "rgba(16, 185, 129, 0.02)",
+      gradStart: "rgba(16, 185, 129, 0.36)",
       values: rows.map((r) => Number((r.volume_mn / 1000).toFixed(3))),
-      fmt: (v, r) => `${v.toFixed(2)} Bn (${r.volume_mn.toLocaleString("en-IN")} Mn)${r.yoy_volume_pct != null ? ` · ${r.yoy_volume_pct > 0 ? "+" : ""}${r.yoy_volume_pct}% YoY` : ""}`,
+      formatTip: (r) =>
+        `<strong>${r.label}</strong><br/>Volume: <span style="color:#10b981;font-weight:700">${(r.volume_mn / 1000).toFixed(2)} Bn</span> (${r.volume_mn.toLocaleString("en-IN")} Mn)` +
+        (r.yoy_volume_pct != null ? `<br/>YoY Growth: <strong>${r.yoy_volume_pct > 0 ? "+" : ""}${r.yoy_volume_pct}%</strong>` : "") +
+        `<br/>Avg Ticket: ₹${r.avg_ticket_inr != null ? Math.round(r.avg_ticket_inr).toLocaleString("en-IN") : "N/A"}`,
+      milestones: [
+        { ym: "2020-04", label: "COVID\nLockdown" },
+        { ym: "2023-08", label: "10B / mo" },
+        { ym: "2026-10", label: "Peak\n25.47B" },
+      ],
     },
     value: {
-      label: "Monthly UPI Value (₹ Lakh Crore)",
-      yTitle: "₹ Lakh Crore",
-      color: PALETTE.navy,
-      fill: PALETTE.navySoft,
+      name: "Monthly UPI Value (₹ Lakh Crore)",
+      unit: "₹L Cr",
+      color: t.cyan,
+      gradStart: "rgba(56, 189, 248, 0.35)",
+      gradEnd: "rgba(56, 189, 248, 0.02)",
       values: rows.map((r) => Number((r.value_cr / 1e5).toFixed(3))),
-      fmt: (v, r) => `₹${v.toFixed(2)} L Cr (₹${Math.round(r.value_cr).toLocaleString("en-IN")} Cr)${r.yoy_value_pct != null ? ` · ${r.yoy_value_pct > 0 ? "+" : ""}${r.yoy_value_pct}% YoY` : ""}`,
+      formatTip: (r) =>
+        `<strong>${r.label}</strong><br/>Value: <span style="color:#38bdf8;font-weight:700">₹${(r.value_cr / 1e5).toFixed(2)} Lakh Cr</span>` +
+        (r.yoy_value_pct != null ? `<br/>YoY Growth: <strong>${r.yoy_value_pct > 0 ? "+" : ""}${r.yoy_value_pct}%</strong>` : "") +
+        `<br/>Daily Avg: ₹${Math.round(r.daily_value_cr).toLocaleString("en-IN")} Cr/day`,
+      milestones: [
+        { ym: "2020-04", label: "COVID Dip" },
+        { ym: "2022-05", label: "₹10L Cr" },
+        { ym: "2026-10", label: "Peak\n₹31.5L Cr" },
+      ],
     },
     ticket: {
-      label: "Average Ticket Size (₹ per txn)",
-      yTitle: "INR (₹)",
-      color: PALETTE.crimson,
-      fill: PALETTE.crimsonSoft,
+      name: "Average Ticket Size (₹ per txn)",
+      unit: "₹",
+      color: t.saffron,
+      gradStart: "rgba(249, 115, 22, 0.3)",
+      gradEnd: "rgba(249, 115, 22, 0.02)",
       values: rows.map((r) => (r.year >= 2017 && r.volume_mn >= 5 ? r.avg_ticket_inr : null)),
-      fmt: (v, r) => (v != null ? `₹${Math.round(v).toLocaleString("en-IN")} / txn (${r.label})` : "Early launch outlier omitted"),
+      formatTip: (r) =>
+        `<strong>${r.label}</strong><br/>Avg Ticket: <span style="color:#f97316;font-weight:700">${r.avg_ticket_inr != null ? "₹" + Math.round(r.avg_ticket_inr).toLocaleString("en-IN") : "N/A"}</span><br/>Volume: ${(r.volume_mn / 1000).toFixed(2)} Bn`,
+      milestones: [
+        { ym: "2019-05", label: "Peak\n₹2,078" },
+        { ym: "2026-11", label: "Nov '26\n₹1,260" },
+      ],
     },
     daily: {
-      label: "Average Daily Volume (Million txns / day)",
-      yTitle: "Million / Day",
-      color: PALETTE.teal,
-      fill: PALETTE.tealSoft,
+      name: "Daily UPI Volume (Million txns / day)",
+      unit: "M/day",
+      color: t.emerald,
+      gradStart: "rgba(16, 185, 129, 0.36)",
+      gradEnd: "rgba(16, 185, 129, 0.02)",
       values: rows.map((r) => r.daily_volume_mn),
-      fmt: (v, r) => `${v.toFixed(2)}M / day (~${Math.round((v * 1e6) / 86400).toLocaleString("en-IN")} txns/sec)`,
+      formatTip: (r) =>
+        `<strong>${r.label}</strong><br/>Daily Pace: <span style="color:#10b981;font-weight:700">${r.daily_volume_mn.toFixed(1)}M / day</span><br/>Throughput: ~${Math.round((r.daily_volume_mn * 1e6) / 86400).toLocaleString("en-IN")} txns/sec`,
+      milestones: [{ ym: "2026-11", label: "823.8M/day" }],
     },
     banks: {
-      label: "Banks Live on UPI",
-      yTitle: "Live Banks",
-      color: PALETTE.amber,
-      fill: PALETTE.amberSoft,
+      name: "Banks Live on UPI",
+      unit: "banks",
+      color: t.indigo,
+      gradStart: "rgba(129, 140, 248, 0.34)",
+      gradEnd: "rgba(129, 140, 248, 0.02)",
       values: rows.map((r) => r.banks_live),
-      fmt: (v) => `${v} banks live on UPI`,
+      formatTip: (r) => `<strong>${r.label}</strong><br/>Banks Live: <span style="color:#818cf8;font-weight:700">${r.banks_live}</span>`,
+      milestones: [{ ym: "2026-11", label: "763 banks" }],
     },
   };
 
   const cfg = configs[metricKey] || configs.volume;
-  const opts = baseOptions(cfg.yTitle);
-  opts.scales.y.type = useLogScale && metricKey !== "ticket" ? "logarithmic" : "linear";
-  if (metricKey === "ticket") {
-    opts.scales.y.suggestedMin = 900;
-    opts.scales.y.suggestedMax = 2200;
-  }
-  opts.plugins.tooltip.callbacks = {
-    label: (ctx) => {
-      const row = rows[ctx.dataIndex];
-      return ` ${cfg.fmt(ctx.parsed.y, row)}`;
-    },
-  };
+  const labels = rows.map((r) => r.label);
 
-  return new window.Chart(canvas, {
-    type: "line",
-    data: {
-      labels: rows.map((r) => r.label),
-      datasets: [
+  const markPoints = (cfg.milestones || [])
+    .map((m) => {
+      const idx = rows.findIndex((r) => r.ym === m.ym);
+      if (idx === -1 || cfg.values[idx] == null) return null;
+      return {
+        name: m.label,
+        coord: [idx, cfg.values[idx]],
+        value: m.label,
+      };
+    })
+    .filter(Boolean);
+
+  const isLog = useLogScale && metricKey !== "ticket";
+
+  chart.setOption(
+    {
+      animationDuration: 650,
+      tooltip: {
+        ...baseTooltip(t, "axis"),
+        formatter: (params) => {
+          const item = Array.isArray(params) ? params[0] : params;
+          const row = rows[item.dataIndex];
+          return row ? cfg.formatTip(row) : "";
+        },
+      },
+      grid: { left: 58, right: 26, top: 44, bottom: 78 },
+      xAxis: {
+        type: "category",
+        boundaryGap: false,
+        data: labels,
+        axisLine: { lineStyle: { color: t.axis } },
+        axisLabel: { color: t.muted, fontSize: 11, fontFamily: "'Plus Jakarta Sans', sans-serif" },
+      },
+      yAxis: {
+        type: isLog ? "log" : "value",
+        min: metricKey === "ticket" ? 900 : isLog ? 0.01 : 0,
+        max: metricKey === "ticket" ? 2250 : null,
+        splitLine: { lineStyle: { color: t.grid } },
+        axisLabel: {
+          color: t.muted,
+          fontSize: 11,
+          fontFamily: "'JetBrains Mono', monospace",
+          formatter: (v) => (metricKey === "ticket" ? `₹${v}` : v >= 1000 ? `${v / 1000}k` : `${v}`),
+        },
+      },
+      dataZoom: [
+        { type: "inside", start: startPct, end: endPct },
         {
-          label: cfg.label,
-          data: cfg.values,
-          borderColor: cfg.color,
-          backgroundColor: cfg.fill,
-          borderWidth: 2.5,
-          pointRadius: rows.length <= 24 ? 3 : 0,
-          pointHoverRadius: 5,
-          pointHoverBackgroundColor: cfg.color,
-          fill: metricKey !== "ticket",
-          tension: 0.22,
-          spanGaps: true,
+          type: "slider",
+          start: startPct,
+          end: endPct,
+          height: 28,
+          bottom: 12,
+          borderColor: t.axis,
+          backgroundColor: t.zoomBg,
+          fillerColor: t.zoomFill,
+          handleStyle: { color: t.saffron, borderColor: t.saffron },
+          moveHandleStyle: { color: t.saffron },
+          textStyle: { color: t.muted, fontFamily: "'JetBrains Mono', monospace", fontSize: 10 },
+          dataBackground: {
+            lineStyle: { color: cfg.color, opacity: 0.5 },
+            areaStyle: { color: cfg.color, opacity: 0.14 },
+          },
+        },
+      ],
+      series: [
+        {
+          name: cfg.name,
+          type: "line",
+          smooth: 0.25,
+          showSymbol: false,
+          symbolSize: 7,
+          data: cfg.values.map((v) => (isLog && v <= 0 ? null : v)),
+          lineStyle: { width: 2.8, color: cfg.color, shadowColor: `${cfg.color}55`, shadowBlur: 10 },
+          itemStyle: { color: cfg.color },
+          areaStyle: {
+            color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: cfg.gradStart },
+              { offset: 1, color: cfg.gradEnd },
+            ]),
+          },
+          markPoint: {
+            symbol: "pin",
+            symbolSize: 52,
+            itemStyle: { color: t.saffron },
+            label: {
+              color: "#ffffff",
+              fontSize: 9.5,
+              fontWeight: 700,
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              lineHeight: 11,
+            },
+            data: markPoints,
+          },
         },
       ],
     },
-    options: opts,
-  });
+    true
+  );
+
+  chart.off("datazoom");
+  if (onZoomChange) {
+    chart.on("datazoom", () => {
+      const opt = chart.getOption();
+      const dz = opt.dataZoom?.[0];
+      if (dz) onZoomChange(dz.start, dz.end);
+    });
+  }
+
+  return chart;
 }
 
-export function renderMacroRatesChart(canvas, existingChart, rows) {
-  if (existingChart) existingChart.destroy();
+export function renderP2mChart(el, p2pRows, theme = "dark") {
+  const t = getThemeTokens(theme);
+  const chart = getOrCreateChart(el);
+  const milestones = p2pRows.filter((r) => r.ym.endsWith("-11"));
 
-  const opts = baseOptions("Annual %");
-  opts.scales.y.ticks.callback = (v) => `${v}%`;
-  opts.plugins.tooltip.callbacks = {
-    label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y > 0 ? "+" : ""}${ctx.parsed.y.toFixed(2)}%`,
-  };
+  chart.setOption(
+    {
+      animationDuration: 750,
+      tooltip: baseTooltip(t, "axis"),
+      legend: {
+        top: 0,
+        left: 0,
+        textStyle: { color: t.muted, fontSize: 11.5, fontFamily: "'Plus Jakarta Sans', sans-serif" },
+        itemWidth: 12,
+        itemHeight: 8,
+      },
+      grid: { left: 56, right: 48, top: 44, bottom: 32 },
+      xAxis: {
+        type: "category",
+        data: milestones.map((r) => r.label),
+        axisLine: { lineStyle: { color: t.axis } },
+        axisLabel: { color: t.muted, fontSize: 11 },
+      },
+      yAxis: [
+        {
+          type: "value",
+          name: "Ticket (₹)",
+          nameTextStyle: { color: t.muted, fontSize: 10.5 },
+          splitLine: { lineStyle: { color: t.grid } },
+          axisLabel: {
+            color: t.muted,
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 10.5,
+            formatter: (v) => `₹${v}`,
+          },
+        },
+        {
+          type: "value",
+          name: "P2M %",
+          min: 0,
+          max: 80,
+          nameTextStyle: { color: t.emerald, fontSize: 10.5 },
+          splitLine: { show: false },
+          axisLabel: {
+            color: t.emerald,
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 10.5,
+            formatter: (v) => `${v}%`,
+          },
+        },
+      ],
+      series: [
+        {
+          name: "Merchant P2M Vol Share (%)",
+          type: "bar",
+          yAxisIndex: 1,
+          barWidth: 26,
+          data: milestones.map((r) => r.p2m_volume_share_pct),
+          itemStyle: {
+            borderRadius: [6, 6, 0, 0],
+            color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: "rgba(16, 185, 129, 0.55)" },
+              { offset: 1, color: "rgba(16, 185, 129, 0.12)" },
+            ]),
+          },
+        },
+        {
+          name: "P2P Avg Ticket (₹)",
+          type: "line",
+          smooth: 0.25,
+          symbolSize: 8,
+          data: milestones.map((r) => r.p2p_avg_ticket_inr),
+          lineStyle: { width: 2.6, color: t.cyan },
+          itemStyle: { color: t.cyan },
+        },
+        {
+          name: "Merchant P2M Avg Ticket (₹)",
+          type: "line",
+          smooth: 0.25,
+          symbolSize: 8,
+          data: milestones.map((r) => r.p2m_avg_ticket_inr),
+          lineStyle: { width: 3, color: t.saffron, shadowColor: "rgba(249,115,22,0.45)", shadowBlur: 8 },
+          itemStyle: { color: t.saffron },
+        },
+      ],
+    },
+    true
+  );
+  return chart;
+}
 
-  return new window.Chart(canvas, {
-    type: "bar",
-    data: {
-      labels: rows.map((r) => String(r.year)),
-      datasets: [
+export function renderEcosystemChart(el, ecosystem, tab = "apps", theme = "dark") {
+  const t = getThemeTokens(theme);
+  const chart = getOrCreateChart(el);
+
+  if (tab === "scatter") {
+    const apps = ecosystem.top_apps;
+    chart.setOption(
+      {
+        animationDuration: 700,
+        tooltip: {
+          ...baseTooltip(t, "item"),
+          formatter: (p) => {
+            const a = p.data.raw;
+            return (
+              `<strong>${a.app}</strong> (#${a.rank})<br/>` +
+              `Volume: <strong>${a.volume_mn.toLocaleString("en-IN")} Mn</strong> (${a.volume_share_pct}%)<br/>` +
+              `Avg Ticket: <strong style="color:#f97316">₹${Math.round(a.avg_ticket_inr).toLocaleString("en-IN")}</strong><br/>` +
+              `Total Value: ₹${Math.round(a.value_cr).toLocaleString("en-IN")} Cr`
+            );
+          },
+        },
+        grid: { left: 60, right: 26, top: 28, bottom: 44 },
+        xAxis: {
+          type: "log",
+          name: "Monthly Volume (Mn, log scale)",
+          nameLocation: "middle",
+          nameGap: 26,
+          nameTextStyle: { color: t.muted, fontSize: 11 },
+          splitLine: { lineStyle: { color: t.grid } },
+          axisLabel: { color: t.muted, fontFamily: "'JetBrains Mono', monospace", fontSize: 10.5 },
+        },
+        yAxis: {
+          type: "value",
+          name: "Avg Ticket (₹)",
+          nameTextStyle: { color: t.muted, fontSize: 11 },
+          splitLine: { lineStyle: { color: t.grid } },
+          axisLabel: {
+            color: t.muted,
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 10.5,
+            formatter: (v) => `₹${v}`,
+          },
+        },
+        series: [
+          {
+            type: "scatter",
+            data: apps.map((a) => ({
+              value: [a.volume_mn, a.avg_ticket_inr],
+              symbolSize: Math.max(18, Math.min(54, Math.sqrt(a.volume_mn) * 0.55)),
+              itemStyle: {
+                color: APP_BRAND_COLORS[a.app] || t.cyan,
+                opacity: 0.88,
+                shadowBlur: 12,
+                shadowColor: `${APP_BRAND_COLORS[a.app] || t.cyan}66`,
+              },
+              label: {
+                show: true,
+                position:
+                  a.app === "GooglePay"
+                    ? "bottom"
+                    : a.app === "Whatsapp"
+                    ? "left"
+                    : a.app === "super.money" || a.app === "FamApp by Trio"
+                    ? "right"
+                    : "top",
+                formatter:
+                  a.app === "Kotak Mahindra Bank Apps"
+                    ? "Kotak"
+                    : a.app === "FamApp by Trio"
+                    ? "FamApp"
+                    : a.app,
+                color: t.text,
+                fontSize: 10.5,
+                fontWeight: 600,
+              },
+              raw: a,
+            })),
+          },
+        ],
+      },
+      true
+    );
+    return chart;
+  }
+
+  const isApps = tab === "apps";
+  const items = [...(isApps ? ecosystem.top_apps : ecosystem.top_banks)].reverse();
+
+  chart.setOption(
+    {
+      animationDuration: 700,
+      tooltip: {
+        ...baseTooltip(t, "axis"),
+        axisPointer: { type: "shadow" },
+        formatter: (params) => {
+          const item = items[params[0].dataIndex];
+          const title = isApps ? item.app : item.bank;
+          return (
+            `<strong>${title}</strong><br/>` +
+            `Volume Share: <strong style="color:#f97316">${item.volume_share_pct}%</strong> (${item.volume_mn.toLocaleString("en-IN")} Mn)<br/>` +
+            `Total Value: ₹${Math.round(item.value_cr).toLocaleString("en-IN")} Cr<br/>` +
+            `Avg Ticket: ₹${Math.round(item.avg_ticket_inr).toLocaleString("en-IN")}`
+          );
+        },
+      },
+      grid: { left: 138, right: 54, top: 12, bottom: 26 },
+      xAxis: {
+        type: "value",
+        splitLine: { lineStyle: { color: t.grid } },
+        axisLabel: {
+          color: t.muted,
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: 10.5,
+          formatter: (v) => `${v}%`,
+        },
+      },
+      yAxis: {
+        type: "category",
+        data: items.map((x) =>
+          isApps
+            ? x.app === "Kotak Mahindra Bank Apps"
+              ? "Kotak Bank"
+              : x.app
+            : x.bank.replace(/ Ltd\.?$/, "").replace("Bank of ", "Bo")
+        ),
+        axisLine: { lineStyle: { color: t.axis } },
+        axisLabel: {
+          color: t.text,
+          fontSize: 11.5,
+          fontWeight: 600,
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
+        },
+      },
+      series: [
         {
           type: "bar",
-          label: "Real GDP Growth (%)",
-          data: rows.map((r) => r.gdp_growth_pct),
-          backgroundColor: rows.map((r) => (r.gdp_growth_pct < 0 ? "rgba(200, 30, 30, 0.78)" : "rgba(16, 42, 67, 0.85)")),
-          borderRadius: 3,
-          barPercentage: 0.62,
-        },
-        {
-          type: "line",
-          label: "CPI Inflation (%)",
-          data: rows.map((r) => r.cpi_inflation_pct),
-          borderColor: PALETTE.amber,
-          backgroundColor: PALETTE.amber,
-          borderWidth: 2.8,
-          pointRadius: 4.5,
-          pointHoverRadius: 6,
-          tension: 0.2,
+          barWidth: 16,
+          data: items.map((x, idx) => {
+            const rankFromTop = items.length - 1 - idx;
+            const color = isApps
+              ? APP_BRAND_COLORS[x.app] || t.cyan
+              : rankFromTop === 0
+              ? t.saffron
+              : rankFromTop === 1
+              ? t.cyan
+              : rankFromTop === 2
+              ? t.emerald
+              : "#64748b";
+            return {
+              value: x.volume_share_pct,
+              itemStyle: {
+                borderRadius: [0, 6, 6, 0],
+                color: new window.echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                  { offset: 0, color: `${color}aa` },
+                  { offset: 1, color },
+                ]),
+              },
+            };
+          }),
+          label: {
+            show: true,
+            position: "right",
+            formatter: (p) => `${p.value.toFixed(1)}%`,
+            color: t.muted,
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 11,
+            fontWeight: 600,
+          },
         },
       ],
     },
-    options: opts,
-  });
+    true
+  );
+  return chart;
 }
 
-export function renderDigitalShareChart(canvas, existingChart, rows, mode = "gdp") {
-  if (existingChart) existingChart.destroy();
+export function renderMacroRatesChart(el, rows, theme = "dark") {
+  const t = getThemeTokens(theme);
+  const chart = getOrCreateChart(el);
 
-  const isGdpMode = mode === "gdp";
-  const opts = baseOptions(isGdpMode ? "% of Nominal GDP" : "% of Population / Txns per Capita");
+  chart.setOption(
+    {
+      animationDuration: 750,
+      tooltip: {
+        ...baseTooltip(t, "axis"),
+        axisPointer: { type: "shadow" },
+      },
+      legend: {
+        top: 0,
+        left: 0,
+        textStyle: { color: t.muted, fontSize: 11.5 },
+      },
+      grid: { left: 48, right: 20, top: 42, bottom: 32 },
+      xAxis: {
+        type: "category",
+        data: rows.map((r) => String(r.year)),
+        axisLine: { lineStyle: { color: t.axis } },
+        axisLabel: { color: t.muted, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 },
+      },
+      yAxis: {
+        type: "value",
+        splitLine: { lineStyle: { color: t.grid } },
+        axisLabel: {
+          color: t.muted,
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: 11,
+          formatter: (v) => `${v}%`,
+        },
+      },
+      series: [
+        {
+          name: "Real GDP Growth (%)",
+          type: "bar",
+          barWidth: 26,
+          data: rows.map((r) => ({
+            value: r.gdp_growth_pct,
+            itemStyle: {
+              borderRadius: r.gdp_growth_pct < 0 ? [0, 0, 6, 6] : [6, 6, 0, 0],
+              color:
+                r.gdp_growth_pct < 0
+                  ? new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                      { offset: 0, color: t.rose },
+                      { offset: 1, color: "rgba(244,63,94,0.35)" },
+                    ])
+                  : new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                      { offset: 0, color: t.cyan },
+                      { offset: 1, color: "rgba(56,189,248,0.22)" },
+                    ]),
+            },
+          })),
+        },
+        {
+          name: "CPI Inflation (%)",
+          type: "line",
+          smooth: 0.3,
+          symbolSize: 8,
+          data: rows.map((r) => r.cpi_inflation_pct),
+          lineStyle: { width: 3, color: t.saffron, shadowColor: "rgba(249,115,22,0.45)", shadowBlur: 10 },
+          itemStyle: { color: t.saffron },
+          markArea: rows.some((r) => r.year === 2025)
+            ? {
+                silent: true,
+                itemStyle: { color: "rgba(16, 185, 129, 0.1)" },
+                label: {
+                  color: t.emerald,
+                  fontSize: 10,
+                  fontWeight: 700,
+                  position: "insideTop",
+                },
+                data: [[{ name: "2025\nGoldilocks", xAxis: "2025" }, { xAxis: "2025" }]],
+              }
+            : undefined,
+        },
+      ],
+    },
+    true
+  );
+  return chart;
+}
 
-  if (isGdpMode) {
-    opts.scales.y.ticks.callback = (v) => `${v}%`;
-    opts.scales.y1 = {
-      position: "right",
-      grid: { display: false },
-      border: { display: false },
-      title: {
-        display: true,
-        text: "UPI YoY Volume Growth (%)",
-        color: PALETTE.crimson,
-        font: { family: FONT_SANS, size: 11, weight: "600" },
-      },
-      ticks: {
-        color: PALETTE.crimson,
-        font: { family: FONT_MONO, size: 11 },
-        callback: (v) => `${v}%`,
-      },
-    };
-    opts.plugins.tooltip.callbacks = {
-      label: (ctx) => {
-        if (ctx.datasetIndex === 0) return ` UPI Value / Nominal GDP: ${ctx.parsed.y.toFixed(1)}%`;
-        return ctx.parsed.y != null ? ` UPI Volume YoY Growth: +${ctx.parsed.y.toFixed(1)}%` : " N/A";
-      },
-    };
-  } else {
-    opts.scales.y.ticks.callback = (v) => `${v}%`;
-    opts.scales.y1 = {
-      position: "right",
-      grid: { display: false },
-      border: { display: false },
-      title: {
-        display: true,
-        text: "UPI Txns per Person / Yr",
-        color: PALETTE.navy,
-        font: { family: FONT_SANS, size: 11, weight: "600" },
-      },
-      ticks: {
-        color: PALETTE.navy,
-        font: { family: FONT_MONO, size: 11 },
-      },
-    };
-  }
+export function renderDigitalShareChart(el, rows, mode = "gdp", theme = "dark") {
+  const t = getThemeTokens(theme);
+  const chart = getOrCreateChart(el);
+  const isGdp = mode === "gdp";
 
-  return new window.Chart(canvas, {
-    type: "bar",
-    data: {
-      labels: rows.map((r) => String(r.year)),
-      datasets: isGdpMode
+  chart.setOption(
+    {
+      animationDuration: 750,
+      tooltip: baseTooltip(t, "axis"),
+      legend: {
+        top: 0,
+        left: 0,
+        textStyle: { color: t.muted, fontSize: 11.5 },
+      },
+      grid: { left: 50, right: 50, top: 44, bottom: 32 },
+      xAxis: {
+        type: "category",
+        data: rows.map((r) => String(r.year)),
+        axisLine: { lineStyle: { color: t.axis } },
+        axisLabel: { color: t.muted, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 },
+      },
+      yAxis: [
+        {
+          type: "value",
+          splitLine: { lineStyle: { color: t.grid } },
+          axisLabel: {
+            color: t.muted,
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 10.5,
+            formatter: (v) => `${v}%`,
+          },
+        },
+        {
+          type: "value",
+          splitLine: { show: false },
+          axisLabel: {
+            color: isGdp ? t.indigo : t.cyan,
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 10.5,
+            formatter: (v) => (isGdp ? `${v}%` : `${v}`),
+          },
+        },
+      ],
+      series: isGdp
         ? [
             {
+              name: "UPI Value (% of Nominal GDP)",
               type: "bar",
-              label: "UPI Annual Value (% of Nominal GDP)",
+              barWidth: 26,
               data: rows.map((r) => r.upi_value_pct_of_gdp),
-              backgroundColor: "rgba(15, 118, 110, 0.85)",
-              borderRadius: 3,
-              barPercentage: 0.6,
-              yAxisID: "y",
+              itemStyle: {
+                borderRadius: [6, 6, 0, 0],
+                color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                  { offset: 0, color: t.emerald },
+                  { offset: 1, color: "rgba(16, 185, 129, 0.2)" },
+                ]),
+              },
             },
             {
+              name: "UPI Volume Growth (% YoY)",
               type: "line",
-              label: "UPI Volume Growth (% YoY)",
+              yAxisIndex: 1,
+              smooth: 0.3,
+              symbolSize: 8,
               data: rows.map((r) => (r.year >= 2019 ? r.upi_yoy_volume_pct : null)),
-              borderColor: PALETTE.crimson,
-              backgroundColor: PALETTE.crimson,
-              borderWidth: 2.5,
-              pointRadius: 4,
-              tension: 0.25,
-              spanGaps: true,
-              yAxisID: "y1",
+              lineStyle: { width: 2.8, color: t.indigo },
+              itemStyle: { color: t.indigo },
             },
           ]
         : [
             {
+              name: "Internet Users (% of Pop)",
               type: "line",
-              label: "Internet Penetration (% of Pop)",
+              smooth: 0.3,
+              symbolSize: 8,
               data: rows.map((r) => r.internet_users_pct),
-              borderColor: PALETTE.teal,
-              backgroundColor: PALETTE.tealSoft,
-              borderWidth: 2.6,
-              pointRadius: 4,
-              fill: true,
-              tension: 0.25,
-              yAxisID: "y",
+              lineStyle: { width: 3, color: t.emerald },
+              itemStyle: { color: t.emerald },
+              areaStyle: {
+                color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                  { offset: 0, color: "rgba(16, 185, 129, 0.3)" },
+                  { offset: 1, color: "rgba(16, 185, 129, 0.02)" },
+                ]),
+              },
             },
             {
+              name: "UPI Txns / Indian / Year",
               type: "bar",
-              label: "UPI Txns per Indian / Year",
+              yAxisIndex: 1,
+              barWidth: 22,
               data: rows.map((r) => r.upi_txns_per_capita),
-              backgroundColor: "rgba(16, 42, 67, 0.78)",
-              borderRadius: 3,
-              barPercentage: 0.55,
-              yAxisID: "y1",
+              itemStyle: {
+                borderRadius: [6, 6, 0, 0],
+                color: new window.echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                  { offset: 0, color: t.cyan },
+                  { offset: 1, color: "rgba(56, 189, 248, 0.2)" },
+                ]),
+              },
             },
           ],
     },
-    options: opts,
-  });
-}
-
-export function renderP2mChart(canvas, existingChart, p2pRows) {
-  if (existingChart) existingChart.destroy();
-
-  // Pick clean annual November milestones + latest progression (2021-11 .. 2026-11)
-  const milestones = p2pRows.filter((r) => r.ym.endsWith("-11"));
-  const opts = baseOptions("Avg Ticket Size (₹)");
-  opts.scales.y.ticks.callback = (v) => `₹${v.toLocaleString("en-IN")}`;
-  opts.scales.y1 = {
-    position: "right",
-    min: 0,
-    max: 80,
-    grid: { display: false },
-    border: { display: false },
-    title: {
-      display: true,
-      text: "Merchant (P2M) Share of Volume (%)",
-      color: PALETTE.teal,
-      font: { family: FONT_SANS, size: 11, weight: "600" },
-    },
-    ticks: {
-      color: PALETTE.teal,
-      font: { family: FONT_MONO, size: 11 },
-      callback: (v) => `${v}%`,
-    },
-  };
-
-  return new window.Chart(canvas, {
-    type: "bar",
-    data: {
-      labels: milestones.map((r) => r.label),
-      datasets: [
-        {
-          type: "bar",
-          label: "P2M Vol Share (%)",
-          data: milestones.map((r) => r.p2m_volume_share_pct),
-          backgroundColor: "rgba(15, 118, 110, 0.24)",
-          borderColor: PALETTE.teal,
-          borderWidth: 1.5,
-          borderRadius: 4,
-          barPercentage: 0.52,
-          yAxisID: "y1",
-        },
-        {
-          type: "line",
-          label: "P2P Avg Ticket (₹)",
-          data: milestones.map((r) => r.p2p_avg_ticket_inr),
-          borderColor: PALETTE.navy,
-          backgroundColor: PALETTE.navy,
-          borderWidth: 2.5,
-          pointRadius: 4.5,
-          tension: 0.2,
-          yAxisID: "y",
-        },
-        {
-          type: "line",
-          label: "P2M Avg Ticket (₹)",
-          data: milestones.map((r) => r.p2m_avg_ticket_inr),
-          borderColor: PALETTE.crimson,
-          backgroundColor: PALETTE.crimson,
-          borderWidth: 2.8,
-          pointRadius: 4.5,
-          tension: 0.2,
-          yAxisID: "y",
-        },
-      ],
-    },
-    options: opts,
-  });
-}
-
-export function renderEcosystemBarChart(canvas, existingChart, items, kind = "apps") {
-  if (existingChart) existingChart.destroy();
-
-  const isApps = kind === "apps";
-  const labels = items.map((x) => (isApps ? x.app : x.bank.replace(/ Ltd\.?$/, "")));
-  const shares = items.map((x) => x.volume_share_pct);
-
-  const colors = items.map((_, i) => {
-    if (i === 0) return PALETTE.crimson;
-    if (i === 1) return PALETTE.navy;
-    if (i === 2) return PALETTE.teal;
-    return "#64748B";
-  });
-
-  const opts = baseOptions("");
-  opts.indexAxis = "y";
-  opts.plugins.legend.display = false;
-  opts.scales = {
-    x: {
-      grid: { color: PALETTE.grid },
-      border: { display: false },
-      ticks: {
-        color: PALETTE.slate,
-        font: { family: FONT_MONO, size: 11 },
-        callback: (v) => `${v}%`,
-      },
-      title: {
-        display: true,
-        text: "Share of Total UPI Transaction Volume (%)",
-        color: PALETTE.slate,
-        font: { family: FONT_SANS, size: 11, weight: "600" },
-      },
-    },
-    y: {
-      grid: { display: false },
-      border: { color: "#CBD5E1" },
-      ticks: {
-        color: PALETTE.ink,
-        font: { family: FONT_SANS, size: 12, weight: "600" },
-      },
-    },
-  };
-  opts.plugins.tooltip.callbacks = {
-    label: (ctx) => {
-      const item = items[ctx.dataIndex];
-      return [
-        ` Volume Share: ${item.volume_share_pct}% (${item.volume_mn.toLocaleString("en-IN")} Mn)`,
-        ` Total Value: ₹${Math.round(item.value_cr).toLocaleString("en-IN")} Cr`,
-        ` Avg Ticket: ₹${Math.round(item.avg_ticket_inr).toLocaleString("en-IN")}`,
-      ];
-    },
-  };
-
-  return new window.Chart(canvas, {
-    type: "bar",
-    data: {
-      labels,
-      datasets: [
-        {
-          label: isApps ? "UPI App Volume Share (%)" : "Remitter Bank Volume Share (%)",
-          data: shares,
-          backgroundColor: colors,
-          borderRadius: 4,
-          barThickness: 20,
-        },
-      ],
-    },
-    options: opts,
-  });
+    true
+  );
+  return chart;
 }
