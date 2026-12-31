@@ -1,0 +1,11 @@
+{
+  "name": "india-macro-upi-pulse",
+  "version": "1.0.0",
+  "description": "Interactive Indian Economy, Inflation & UPI Digital Payments Explorer + Grounded AI Macro Analyst",
+  "type": "module",
+  "author": "Diya Bajaj <diyabajaj04@gmail.com>",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
