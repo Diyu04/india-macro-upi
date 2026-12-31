@@ -364,11 +364,12 @@ export function renderP2mChart(el, p2pRows, theme = "dark") {
       legend: {
         top: 0,
         left: 0,
-        textStyle: { color: t.muted, fontSize: 11.5, fontFamily: "'Plus Jakarta Sans', sans-serif" },
-        itemWidth: 12,
+        textStyle: { color: t.muted, fontSize: 11, fontFamily: "'Plus Jakarta Sans', sans-serif" },
+        itemWidth: 11,
         itemHeight: 8,
+        itemGap: 10,
       },
-      grid: { left: 56, right: 48, top: 44, bottom: 32 },
+      grid: { left: 52, right: 44, top: 52, bottom: 30 },
       xAxis: {
         type: "category",
         data: milestones.map((r) => r.label),
@@ -405,7 +406,7 @@ export function renderP2mChart(el, p2pRows, theme = "dark") {
       ],
       series: [
         {
-          name: "Merchant P2M Vol Share (%)",
+          name: "P2M Share %",
           type: "bar",
           yAxisIndex: 1,
           barWidth: 26,
@@ -419,7 +420,7 @@ export function renderP2mChart(el, p2pRows, theme = "dark") {
           },
         },
         {
-          name: "P2P Avg Ticket (₹)",
+          name: "P2P Ticket ₹",
           type: "line",
           smooth: 0.25,
           symbolSize: 8,
@@ -428,7 +429,7 @@ export function renderP2mChart(el, p2pRows, theme = "dark") {
           itemStyle: { color: t.cyan },
         },
         {
-          name: "Merchant P2M Avg Ticket (₹)",
+          name: "P2M Ticket ₹",
           type: "line",
           smooth: 0.25,
           symbolSize: 8,

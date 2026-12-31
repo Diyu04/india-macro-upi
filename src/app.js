@@ -1,5 +1,7 @@
 /**
- * Interactive controller for India Macro & UPI Pulse (Apache ECharts 5 edition).
+ * Interactive multi-view controller for India Macro & UPI Pulse.
+ * Hash-routed 5-page app (Pulse, India Map, Ecosystem, Macro, AI Desk)
+ * with mobile bottom dock and lazy/resized ECharts rendering.
  */
 
 import {
@@ -22,6 +24,8 @@ import {
   renderTimelineChart,
 } from "./charts.js";
 
+const VALID_ROUTES = ["pulse", "map", "ecosystem", "macro", "analyst"];
+
 const STARTER_QUESTIONS = [
   "How big is UPI compared to India's GDP?",
   "Which Indian states and districts lead UPI?",
@@ -34,6 +38,7 @@ const STARTER_QUESTIONS = [
 const state = {
   dataset: null,
   indiaGeo: null,
+  route: "pulse",
   theme: "dark",
   timelineMetric: "volume",
   timelineLog: false,
@@ -47,7 +52,6 @@ const state = {
   digitalChartMode: "gdp",
   since2020Mode: "annual",
   ecosystemTab: "apps",
-  charts: [],
 };
 
 const $ = (id) => document.getElementById(id);
@@ -56,6 +60,72 @@ function hydrateIcons() {
   if (window.lucide && typeof window.lucide.createIcons === "function") {
     window.lucide.createIcons();
   }
+}
+
+function resizeVisibleCharts() {
+  const activeView = document.querySelector(`.page-view[data-view="${state.route}"]`);
+  if (!activeView || !window.echarts) return;
+  activeView.querySelectorAll(".echarts-box, .gauge-canvas, .kpi-spark").forEach((el) => {
+    const inst = window.echarts.getInstanceByDom(el);
+    if (inst) inst.resize();
+  });
+}
+
+function renderActiveRouteCharts() {
+  if (!state.dataset) return;
+  if (state.route === "pulse") {
+    renderHeroBento(state.dataset);
+    drawTimeline();
+  } else if (state.route === "map") {
+    drawIndiaMapSection();
+  } else if (state.route === "ecosystem") {
+    drawEcosystemCharts();
+  } else if (state.route === "macro") {
+    drawMacroCharts();
+  }
+  window.requestAnimationFrame(resizeVisibleCharts);
+}
+
+function navigateTo(route, updateHash = true) {
+  const target = VALID_ROUTES.includes(route) ? route : "pulse";
+  state.route = target;
+
+  document.querySelectorAll(".page-view").forEach((sec) => {
+    const match = sec.dataset.view === target;
+    sec.hidden = !match;
+    sec.classList.toggle("active", match);
+  });
+
+  document.querySelectorAll(".app-tab, .dock-btn").forEach((btn) => {
+    const match = btn.dataset.route === target;
+    btn.classList.toggle("active", match);
+    btn.setAttribute("aria-selected", match ? "true" : "false");
+  });
+
+  if (updateHash && window.location.hash !== `#${target}`) {
+    window.history.pushState(null, "", `#${target}`);
+  }
+
+  window.scrollTo({ top: 0, behavior: "instant" });
+  renderActiveRouteCharts();
+}
+
+function setupRouter() {
+  document.querySelectorAll("[data-route]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      navigateTo(el.dataset.route, true);
+    });
+  });
+
+  window.addEventListener("hashchange", () => {
+    const hashRoute = window.location.hash.replace(/^#/, "");
+    navigateTo(hashRoute || "pulse", false);
+  });
+
+  const initialHash = window.location.hash.replace(/^#/, "");
+  const initialRoute = VALID_ROUTES.includes(initialHash) ? initialHash : "pulse";
+  navigateTo(initialRoute, false);
 }
 
 function startLiveTicker(latest) {
@@ -67,10 +137,8 @@ function startLiveTicker(latest) {
 
   function tick(now) {
     const elapsedSec = Math.max(0.15, (now - startedAt) / 1000);
-    const txns = Math.round(elapsedSec * txnsPerSec);
-    const cr = elapsedSec * crPerSec;
-    txEl.textContent = txns.toLocaleString("en-IN");
-    valEl.textContent = `₹${cr.toFixed(2)} Cr`;
+    txEl.textContent = Math.round(elapsedSec * txnsPerSec).toLocaleString("en-IN");
+    valEl.textContent = `₹${(elapsedSec * crPerSec).toFixed(2)} Cr`;
     window.requestAnimationFrame(tick);
   }
   window.requestAnimationFrame(tick);
@@ -80,7 +148,6 @@ function renderHeroBento(dataset) {
   const monthly = dataset.upi_monthly;
   const latest = monthly[monthly.length - 1];
   const peaks = getPeakMonths(monthly);
-  const y2021 = dataset.annual_combined.find((r) => r.year === 2021);
   const y2025 = dataset.annual_combined.find((r) => r.year === 2025);
   const p2pLatest = dataset.ecosystem.p2p_p2m[dataset.ecosystem.p2p_p2m.length - 1];
   const rbiRepo = dataset.rbi_snapshot.rates.policy_repo_rate_pct.latest;
@@ -91,41 +158,41 @@ function renderHeroBento(dataset) {
   const cards = [
     {
       id: "spark-vol",
-      kicker: `MONTHLY VOLUME (${latest.label.toUpperCase()})`,
+      kicker: `VOLUME (${latest.label.toUpperCase()})`,
       badge: `+${latest.yoy_volume_pct}% YoY`,
       badgeClass: "positive",
       value: formatVolumeMn(latest.volume_mn),
-      meta: `${latest.daily_volume_mn.toFixed(1)}M/day · Peak ${formatVolumeMn(peaks.peakVolume.volume_mn)} (${peaks.peakVolume.label})`,
+      meta: `Peak ${formatVolumeMn(peaks.peakVolume.volume_mn)} (${peaks.peakVolume.label})`,
       sparkData: recent24.map((r) => r.volume_mn),
       sparkColor: "#10b981",
     },
     {
       id: "spark-val",
-      kicker: `MONTHLY VALUE (${latest.label.toUpperCase()})`,
+      kicker: `VALUE (${latest.label.toUpperCase()})`,
       badge: `+${latest.yoy_value_pct}% YoY`,
       badgeClass: "cyan",
       value: `₹${(latest.value_cr / 1e5).toFixed(2)}L Cr`,
-      meta: `₹${Math.round(latest.daily_value_cr).toLocaleString("en-IN")} Cr/day · ${latest.banks_live} live banks`,
+      meta: `${latest.banks_live} live banks`,
       sparkData: recent24.map((r) => r.value_cr),
       sparkColor: "#38bdf8",
     },
     {
       id: "spark-ticket",
-      kicker: `AVG TICKET SIZE (${latest.label.toUpperCase()})`,
+      kicker: `AVG TICKET`,
       badge: `-31.8% vs '21`,
       badgeClass: "saffron",
       value: `₹${Math.round(latest.avg_ticket_inr).toLocaleString("en-IN")}`,
-      meta: `Peak ₹${Math.round(y2021.upi_avg_ticket_inr).toLocaleString("en-IN")} (2021) · Merchant P2M: ₹${Math.round(p2pLatest.p2m_avg_ticket_inr)}`,
+      meta: `Merchant P2M: ₹${Math.round(p2pLatest.p2m_avg_ticket_inr)}`,
       sparkData: recent24.map((r) => r.avg_ticket_inr),
       sparkColor: "#f97316",
     },
     {
       id: "spark-macro",
-      kicker: "INDIA MACRO (2025 / RBI)",
+      kicker: "GDP / CPI / RBI",
       badge: `CPI ${y2025.cpi_inflation_pct.toFixed(2)}%`,
       badgeClass: "positive",
-      value: `+${y2025.gdp_growth_pct.toFixed(2)}% GDP`,
-      meta: `RBI Repo ${rbiRepo.toFixed(2)}% (${dataset.rbi_snapshot.as_of}) · 70% online`,
+      value: `+${y2025.gdp_growth_pct.toFixed(2)}%`,
+      meta: `RBI Repo ${rbiRepo.toFixed(2)}% · 70% online`,
       sparkData: annualMacro.map((r) => r.cpi_inflation_pct),
       sparkColor: "#818cf8",
     },
@@ -147,10 +214,7 @@ function renderHeroBento(dataset) {
     )
     .join("");
 
-  cards.forEach((c) => {
-    renderSparkline($(c.id), c.sparkData, c.sparkColor, state.theme);
-  });
-
+  cards.forEach((c) => renderSparkline($(c.id), c.sparkData, c.sparkColor, state.theme));
   renderGdpGauge($("gdp-gauge-chart"), y2025.upi_value_pct_of_gdp, state.theme);
 }
 
@@ -158,8 +222,7 @@ function updateTimelineRangeLabel(startPct, endPct) {
   const monthly = state.dataset.upi_monthly;
   const sIdx = Math.max(0, Math.min(monthly.length - 1, Math.round((startPct / 100) * (monthly.length - 1))));
   const eIdx = Math.max(sIdx, Math.min(monthly.length - 1, Math.round((endPct / 100) * (monthly.length - 1))));
-  const count = eIdx - sIdx + 1;
-  $("timeline-range-label").textContent = `${monthly[sIdx].label} to ${monthly[eIdx].label} (${count} months)`;
+  $("timeline-range-label").textContent = `${monthly[sIdx].label} to ${monthly[eIdx].label} (${eIdx - sIdx + 1} mos)`;
 }
 
 function drawTimeline() {
@@ -213,8 +276,6 @@ function setupTimelineControls(dataset) {
     state.timelineLog = e.target.checked;
     drawTimeline();
   });
-
-  drawTimeline();
 }
 
 function setupComparisonCalculator(dataset) {
@@ -241,7 +302,7 @@ function setupComparisonCalculator(dataset) {
     const out = $("cmp-results");
 
     if (fromYm === toYm) {
-      out.innerHTML = `<div class="cmp-warn">Select two distinct months to compute YoY or multi-year growth.</div>`;
+      out.innerHTML = `<div class="cmp-warn">Select two distinct months.</div>`;
       return;
     }
 
@@ -249,10 +310,7 @@ function setupComparisonCalculator(dataset) {
     const cmp = compareUpiMonths(dataset.upi_monthly, a, b);
     if (!cmp) return;
 
-    const spanLabel =
-      cmp.months_elapsed === 12
-        ? "Exact 12-Month YoY"
-        : `${cmp.months_elapsed} Months (${cmp.years_elapsed} yrs)`;
+    const spanLabel = cmp.months_elapsed === 12 ? "Exact 12-Month YoY" : `${cmp.months_elapsed} mos (${cmp.years_elapsed} yrs)`;
     const ticketSign = cmp.ticket_change_inr >= 0 ? "+" : "";
 
     out.innerHTML = `
@@ -262,24 +320,24 @@ function setupComparisonCalculator(dataset) {
       </div>
       <div class="cmp-grid">
         <div class="cmp-tile">
-          <span class="cmp-label">Volume Multiple</span>
+          <span class="cmp-label">Volume</span>
           <span class="cmp-val accent-emerald">${cmp.volume_multiple}×</span>
-          <span class="cmp-detail">${cmp.volume_change_pct > 0 ? "+" : ""}${cmp.volume_change_pct.toLocaleString("en-IN")}% · CAGR ${cmp.volume_cagr_pct}%</span>
+          <span class="cmp-detail">CAGR ${cmp.volume_cagr_pct}%</span>
         </div>
         <div class="cmp-tile">
-          <span class="cmp-label">Value Multiple</span>
+          <span class="cmp-label">Value</span>
           <span class="cmp-val accent-cyan">${cmp.value_multiple}×</span>
-          <span class="cmp-detail">${formatIndianCrore(cmp.from.value_cr)} → ${formatIndianCrore(cmp.to.value_cr)}</span>
+          <span class="cmp-detail">${formatIndianCrore(cmp.to.value_cr)}</span>
         </div>
         <div class="cmp-tile">
-          <span class="cmp-label">Avg Ticket Shift</span>
+          <span class="cmp-label">Avg Ticket</span>
           <span class="cmp-val ${cmp.ticket_change_inr < 0 ? "accent-saffron" : "accent-emerald"}">${ticketSign}₹${Math.round(cmp.ticket_change_inr).toLocaleString("en-IN")}</span>
-          <span class="cmp-detail">₹${Math.round(cmp.from.avg_ticket_inr).toLocaleString("en-IN")} → ₹${Math.round(cmp.to.avg_ticket_inr).toLocaleString("en-IN")} (${cmp.ticket_change_pct}%)</span>
+          <span class="cmp-detail">${cmp.ticket_change_pct}% shift</span>
         </div>
         <div class="cmp-tile">
           <span class="cmp-label">Banks Added</span>
           <span class="cmp-val">+${cmp.banks_delta}</span>
-          <span class="cmp-detail">${cmp.from.banks_live} → ${cmp.to.banks_live} banks live</span>
+          <span class="cmp-detail">${cmp.to.banks_live} live</span>
         </div>
       </div>
     `;
@@ -334,19 +392,19 @@ function renderMapSidePanel() {
                   <div class="rank-row">
                     <div class="rank-row-top">
                       <span class="rank-name"><span class="rank-idx">#${idx + 1}</span>${d.district}</span>
-                      <span class="rank-nums">${d.volume_mn.toFixed(1)}M <span>₹${Math.round(d.avg_ticket_inr).toLocaleString("en-IN")} avg</span></span>
+                      <span class="rank-nums">${d.volume_mn.toFixed(1)}M <span>₹${Math.round(d.avg_ticket_inr).toLocaleString("en-IN")}</span></span>
                     </div>
                     <div class="rank-bar-bg"><div class="rank-bar-fg" style="width:${pct}%"></div></div>
                   </div>
                 `;
               })
               .join("")
-          : `<div class="rank-row"><span class="rank-subtag">No individual district breakdown published for this UT.</span></div>`;
+          : `<div class="rank-row"><span class="rank-subtag">No district breakdown for this UT.</span></div>`;
 
       detailEl.innerHTML = `
         <div class="state-dive-head">
           <div>
-            <span class="card-kicker">${st.region.toUpperCase()} INDIA · RANK #${st.rank} OF ${statesData.states_count}</span>
+            <span class="card-kicker">${st.region.toUpperCase()} INDIA · #${st.rank} OF 36</span>
             <h3>${st.state}</h3>
           </div>
           <button type="button" class="seg-btn subtle-reset" id="detail-back-btn">
@@ -354,24 +412,12 @@ function renderMapSidePanel() {
           </button>
         </div>
         <div class="state-kpis">
-          <div class="state-kpi-box">
-            <span>Monthly Volume</span>
-            <strong class="accent-emerald">${st.volume_mn.toLocaleString("en-IN")} Mn</strong>
-          </div>
-          <div class="state-kpi-box">
-            <span>National Share</span>
-            <strong class="accent-saffron">${st.volume_share_pct}%</strong>
-          </div>
-          <div class="state-kpi-box">
-            <span>Monthly Value</span>
-            <strong class="accent-cyan">₹${Math.round(st.value_cr).toLocaleString("en-IN")} Cr</strong>
-          </div>
-          <div class="state-kpi-box">
-            <span>Avg Ticket Size</span>
-            <strong>₹${Math.round(st.avg_ticket_inr).toLocaleString("en-IN")}</strong>
-          </div>
+          <div class="state-kpi-box"><span>Volume</span><strong class="accent-emerald">${st.volume_mn.toLocaleString("en-IN")}M</strong></div>
+          <div class="state-kpi-box"><span>India Share</span><strong class="accent-saffron">${st.volume_share_pct}%</strong></div>
+          <div class="state-kpi-box"><span>Value</span><strong class="accent-cyan">₹${Math.round(st.value_cr).toLocaleString("en-IN")} Cr</strong></div>
+          <div class="state-kpi-box"><span>Avg Ticket</span><strong>₹${Math.round(st.avg_ticket_inr).toLocaleString("en-IN")}</strong></div>
         </div>
-        <div class="state-dist-title">Top Districts in ${st.state} (${statesData.month})</div>
+        <div class="state-dist-title">Top Districts (${statesData.month})</div>
         <div class="rank-list">${distRows}</div>
       `;
 
@@ -395,27 +441,13 @@ function renderMapSidePanel() {
   if (state.mapSideTab === "states") {
     const metric = state.mapMetric;
     const sorted = [...statesData.list].sort((a, b) =>
-      metric === "ticket"
-        ? b.avg_ticket_inr - a.avg_ticket_inr
-        : metric === "value"
-        ? b.value_cr - a.value_cr
-        : b.volume_mn - a.volume_mn
+      metric === "ticket" ? b.avg_ticket_inr - a.avg_ticket_inr : metric === "value" ? b.value_cr - a.value_cr : b.volume_mn - a.volume_mn
     );
     const top10 = sorted.slice(0, 10);
-    const maxVal =
-      metric === "ticket"
-        ? top10[0].avg_ticket_inr
-        : metric === "value"
-        ? top10[0].value_cr
-        : top10[0].volume_mn;
+    const maxVal = metric === "ticket" ? top10[0].avg_ticket_inr : metric === "value" ? top10[0].value_cr : top10[0].volume_mn;
 
-    titleEl.textContent =
-      metric === "ticket"
-        ? "Top 10 States by Avg Ticket Size"
-        : metric === "value"
-        ? "Top 10 States by UPI Value"
-        : "Top 10 States by UPI Volume";
-    subEl.textContent = "Click any state below or on the map to drill into its top districts.";
+    titleEl.textContent = metric === "ticket" ? "Top 10 by Avg Ticket" : metric === "value" ? "Top 10 by Value" : "Top 10 States";
+    subEl.textContent = "Tap any state to view districts";
 
     listEl.innerHTML = top10
       .map((s, idx) => {
@@ -423,9 +455,9 @@ function renderMapSidePanel() {
         const pct = Math.max(8, Math.round((val / maxVal) * 100));
         const rightText =
           metric === "ticket"
-            ? `₹${Math.round(s.avg_ticket_inr).toLocaleString("en-IN")} <span>${s.volume_mn.toFixed(0)}M vol</span>`
+            ? `₹${Math.round(s.avg_ticket_inr).toLocaleString("en-IN")} <span>${s.volume_mn.toFixed(0)}M</span>`
             : metric === "value"
-            ? `₹${Math.round(s.value_cr).toLocaleString("en-IN")} Cr <span>${s.value_share_pct}%</span>`
+            ? `₹${Math.round(s.value_cr).toLocaleString("en-IN")}Cr <span>${s.value_share_pct}%</span>`
             : `${s.volume_mn.toLocaleString("en-IN")}M <span>${s.volume_share_pct}%</span>`;
         return `
           <div class="rank-row clickable" data-pick-state="${s.state}">
@@ -448,8 +480,8 @@ function renderMapSidePanel() {
   } else if (state.mapSideTab === "districts") {
     const top10 = statesData.top_districts.slice(0, 10);
     const maxVol = top10[0].volume_mn;
-    titleEl.textContent = `Top 10 Districts in India (${statesData.month})`;
-    subEl.textContent = `Bengaluru Urban (709.5M) & Mumbai Suburban (668.4M) lead all ${statesData.districts_mapped} mapped districts.`;
+    titleEl.textContent = "Top 10 Districts";
+    subEl.textContent = "Bengaluru Urban #1 · Mumbai Suburban #2";
     listEl.innerHTML = top10
       .map((d) => {
         const pct = Math.max(8, Math.round((d.volume_mn / maxVol) * 100));
@@ -457,7 +489,7 @@ function renderMapSidePanel() {
           <div class="rank-row clickable" data-pick-state="${d.state}">
             <div class="rank-row-top">
               <span class="rank-name"><span class="rank-idx">#${d.rank}</span>${d.district} <span class="rank-subtag">${d.state}</span></span>
-              <span class="rank-nums">${d.volume_mn.toFixed(1)}M <span>₹${Math.round(d.avg_ticket_inr).toLocaleString("en-IN")}</span></span>
+              <span class="rank-nums">${d.volume_mn.toFixed(1)}M <span>₹${Math.round(d.avg_ticket_inr)}</span></span>
             </div>
             <div class="rank-bar-bg"><div class="rank-bar-fg" style="width:${pct}%"></div></div>
           </div>
@@ -474,16 +506,16 @@ function renderMapSidePanel() {
   } else {
     const regions = statesData.regions;
     const maxShare = regions[0].mapped_share_pct;
-    titleEl.textContent = `6 Regional Zones (${statesData.month})`;
-    subEl.textContent = `South (${regions[0].mapped_share_pct}%) + West (${regions[1].mapped_share_pct}%) drive ${(regions[0].mapped_share_pct + regions[1].mapped_share_pct).toFixed(1)}% of mapped UPI volume.`;
+    titleEl.textContent = "6 Regional Zones";
+    subEl.textContent = `South + West = ${(regions[0].mapped_share_pct + regions[1].mapped_share_pct).toFixed(1)}% of mapped volume`;
     listEl.innerHTML = regions
       .map((r, idx) => {
         const pct = Math.max(8, Math.round((r.mapped_share_pct / maxShare) * 100));
         return `
           <div class="rank-row">
             <div class="rank-row-top">
-              <span class="rank-name"><span class="rank-idx">#${idx + 1}</span>${r.region} India <span class="rank-subtag">${r.states_count} states/UTs</span></span>
-              <span class="rank-nums">${r.mapped_share_pct}% <span>${r.volume_mn.toLocaleString("en-IN")}M · ₹${Math.round(r.avg_ticket_inr)}</span></span>
+              <span class="rank-name"><span class="rank-idx">#${idx + 1}</span>${r.region} <span class="rank-subtag">${r.states_count} states</span></span>
+              <span class="rank-nums">${r.mapped_share_pct}% <span>₹${Math.round(r.avg_ticket_inr)} avg</span></span>
             </div>
             <div class="rank-bar-bg"><div class="rank-bar-fg" style="width:${pct}%"></div></div>
           </div>
@@ -507,7 +539,7 @@ function drawIndiaMapSection() {
   renderMapSidePanel();
 }
 
-function setupIndiaMapSection() {
+function setupIndiaMapControls() {
   document.querySelectorAll("[data-map-metric]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.mapMetric = btn.dataset.mapMetric;
@@ -530,8 +562,6 @@ function setupIndiaMapSection() {
     state.selectedState = null;
     drawIndiaMapSection();
   });
-
-  drawIndiaMapSection();
 }
 
 function drawEcosystemCharts() {
@@ -543,20 +573,20 @@ function drawEcosystemCharts() {
 
   if (state.ecosystemTab === "apps") {
     const top2 = (eco.top_apps[0].volume_share_pct + eco.top_apps[1].volume_share_pct).toFixed(1);
-    titleEl.textContent = `Top 10 UPI Apps Market Share (${eco.month})`;
-    subEl.textContent = `PhonePe (${eco.top_apps[0].volume_share_pct}%) & Google Pay (${eco.top_apps[1].volume_share_pct}%) hold ${top2}% share; switch to Ticket Map to compare micro vs high-value apps.`;
+    titleEl.textContent = `Top 10 UPI Apps (${eco.month})`;
+    subEl.textContent = `PhonePe + Google Pay = ${top2}% share`;
   } else if (state.ecosystemTab === "scatter") {
-    titleEl.textContent = `App Landscape: Volume vs Avg Ticket (${eco.month})`;
-    subEl.textContent = `CRED averages ₹4,223/txn on bill pay, while Navi (₹515) and FamApp (₹138) drive micro-payments. Bubble size = monthly volume.`;
+    titleEl.textContent = `Volume vs Avg Ticket (${eco.month})`;
+    subEl.textContent = `CRED ₹4,223 vs Navi ₹515 & FamApp ₹138`;
   } else {
-    titleEl.textContent = `Top 10 Remitter Banks on UPI (${eco.month})`;
-    subEl.textContent = `${eco.top_banks[0].bank} alone routes ${eco.top_banks[0].volume_share_pct}% of UPI volume (${formatVolumeMn(eco.top_banks[0].volume_mn)}), nearly 3.8× #2 ${eco.top_banks[1].bank}.`;
+    titleEl.textContent = `Top 10 Remitter Banks (${eco.month})`;
+    subEl.textContent = `SBI alone = ${eco.top_banks[0].volume_share_pct}% (${formatVolumeMn(eco.top_banks[0].volume_mn)})`;
   }
 
   renderEcosystemChart($("ecosystem-bar-chart"), eco, state.ecosystemTab, state.theme);
 }
 
-function setupEcosystemSection() {
+function setupEcosystemControls() {
   document.querySelectorAll("[data-eco-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.ecosystemTab = btn.dataset.ecoTab;
@@ -565,13 +595,11 @@ function setupEcosystemSection() {
       drawEcosystemCharts();
     });
   });
-  drawEcosystemCharts();
 }
 
 function drawMacroCharts() {
   const rows = getMacroRange(state.dataset.annual_combined, state.macroStartYear, state.macroEndYear);
-  $("macro-range-label").textContent = `Full Calendar Years ${state.macroStartYear} to ${state.macroEndYear} (${rows.length} years)`;
-
+  $("macro-range-label").textContent = `${state.macroStartYear}–${state.macroEndYear}`;
   renderMacroRatesChart($("macro-rates-chart"), rows, state.theme);
   renderDigitalShareChart($("digital-share-chart"), rows, state.digitalChartMode, state.theme);
 }
@@ -605,51 +633,49 @@ function setupMacroSection(dataset) {
     });
   });
 
-  // RBI Snapshot
   const rbi = dataset.rbi_snapshot;
   const r = rbi.rates;
   const items = [
-    { label: "Policy Repo Rate", val: `${r.policy_repo_rate_pct.latest.toFixed(2)}%`, prev: `${r.policy_repo_rate_pct.year_ago.toFixed(2)}% 1Y ago` },
-    { label: "Standing Deposit (SDF)", val: `${r.sdf_rate_pct.latest.toFixed(2)}%`, prev: `${r.sdf_rate_pct.year_ago.toFixed(2)}% 1Y ago` },
-    { label: "Marginal Standing (MSF)", val: `${r.msf_rate_pct.latest.toFixed(2)}%`, prev: `${r.msf_rate_pct.year_ago.toFixed(2)}% 1Y ago` },
-    { label: "Cash Reserve (CRR)", val: `${r.crr_pct.latest.toFixed(2)}%`, prev: "Unchanged YoY" },
-    { label: "Statutory Liquidity (SLR)", val: `${r.slr_pct.latest.toFixed(2)}%`, prev: "Unchanged YoY" },
-    { label: "Credit-Deposit Ratio", val: `${r.credit_deposit_ratio_pct.latest.toFixed(2)}%`, prev: `${r.credit_deposit_ratio_pct.year_ago.toFixed(2)}% 1Y ago` },
+    { label: "Repo Rate", val: `${r.policy_repo_rate_pct.latest.toFixed(2)}%`, prev: `${r.policy_repo_rate_pct.year_ago.toFixed(2)}% 1Y ago` },
+    { label: "SDF Rate", val: `${r.sdf_rate_pct.latest.toFixed(2)}%`, prev: `${r.sdf_rate_pct.year_ago.toFixed(2)}% 1Y ago` },
+    { label: "MSF Rate", val: `${r.msf_rate_pct.latest.toFixed(2)}%`, prev: `${r.msf_rate_pct.year_ago.toFixed(2)}% 1Y ago` },
+    { label: "CRR", val: `${r.crr_pct.latest.toFixed(2)}%`, prev: "Unchanged" },
+    { label: "SLR", val: `${r.slr_pct.latest.toFixed(2)}%`, prev: "Unchanged" },
+    { label: "Credit/Dep", val: `${r.credit_deposit_ratio_pct.latest.toFixed(2)}%`, prev: `${r.credit_deposit_ratio_pct.year_ago.toFixed(2)}% 1Y ago` },
   ];
-  $("rbi-date-badge").textContent = `Official RBI NSDP · ${rbi.as_of}`;
+  $("rbi-date-badge").textContent = `RBI NSDP · ${rbi.as_of}`;
   $("rbi-rates-grid").innerHTML = items
-    .map(
-      (i) => `
-      <div class="rbi-cell">
-        <div class="rbi-label">${i.label}</div>
-        <div class="rbi-val">${i.val}</div>
-        <div class="rbi-prev">${i.prev}</div>
-      </div>
-    `
-    )
+    .map((i) => `<div class="rbi-cell"><div class="rbi-label">${i.label}</div><div class="rbi-val">${i.val}</div><div class="rbi-prev">${i.prev}</div></div>`)
     .join("");
 
-  // Annual Table
   $("annual-table-body").innerHTML = dataset.annual_combined
     .filter((row) => row.year >= 2017)
     .map((row) => {
-      const ytd = row.upi_is_full_year ? "" : `<span class="ytd-pill">${row.upi_months_covered}m YTD</span>`;
+      const ytd = row.upi_is_full_year ? "" : `<span class="ytd-pill">${row.upi_months_covered}m</span>`;
       return `
         <tr>
           <td><strong>${row.year}</strong>${ytd}</td>
-          <td class="num">${row.upi_volume_bn.toFixed(2)} Bn</td>
-          <td class="num">₹${row.upi_value_lakh_cr.toFixed(2)} L Cr</td>
+          <td class="num">${row.upi_volume_bn.toFixed(1)}B</td>
+          <td class="num">₹${row.upi_value_lakh_cr.toFixed(1)}L</td>
           <td class="num">₹${Math.round(row.upi_avg_ticket_inr).toLocaleString("en-IN")}</td>
           <td class="num">${row.upi_value_pct_of_gdp != null ? row.upi_value_pct_of_gdp.toFixed(1) + "%" : "—"}</td>
-          <td class="num ${row.gdp_growth_pct < 0 ? "accent-rose" : "accent-emerald"}">${row.gdp_growth_pct != null ? (row.gdp_growth_pct > 0 ? "+" : "") + row.gdp_growth_pct.toFixed(2) + "%" : "—"}</td>
-          <td class="num">${row.cpi_inflation_pct != null ? row.cpi_inflation_pct.toFixed(2) + "%" : "—"}</td>
-          <td class="num">${row.internet_users_pct != null ? row.internet_users_pct.toFixed(1) + "%" : "—"}</td>
+          <td class="num ${row.gdp_growth_pct < 0 ? "accent-rose" : "accent-emerald"}">${row.gdp_growth_pct != null ? (row.gdp_growth_pct > 0 ? "+" : "") + row.gdp_growth_pct.toFixed(1) + "%" : "—"}</td>
+          <td class="num">${row.cpi_inflation_pct != null ? row.cpi_inflation_pct.toFixed(1) + "%" : "—"}</td>
+          <td class="num">${row.internet_users_pct != null ? row.internet_users_pct.toFixed(0) + "%" : "—"}</td>
         </tr>
       `;
     })
     .join("");
 
-  drawMacroCharts();
+  document.querySelectorAll("[data-since-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.since2020Mode = btn.dataset.sinceMode;
+      document.querySelectorAll("[data-since-mode]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSince2020Cards();
+    });
+  });
+  renderSince2020Cards();
 }
 
 function renderSince2020Cards() {
@@ -662,9 +688,8 @@ function renderSince2020Cards() {
       <article class="insight-card insight-${card.accent}">
         <div class="insight-top">
           <span class="insight-kicker">${card.kicker}</span>
-          <span class="insight-period">${card.period}</span>
         </div>
-        <h3 class="insight-headline">${card.headline}</h3>
+        <h4 class="insight-headline">${card.headline}</h4>
         <div class="insight-compare">
           <div class="insight-col">
             <span class="insight-col-label">${card.beforeLabel}</span>
@@ -680,31 +705,17 @@ function renderSince2020Cards() {
           <div class="insight-bar-fill" style="width:${barWidths[card.id] || 75}%"></div>
         </div>
         <div class="insight-badge">${card.deltaBadge}</div>
-        <p class="insight-body">${card.narrative}</p>
-        <div class="insight-source">Source: ${card.source}</div>
       </article>
     `
     )
     .join("");
 }
 
-function setupSince2020Controls() {
-  document.querySelectorAll("[data-since-mode]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.since2020Mode = btn.dataset.sinceMode;
-      document.querySelectorAll("[data-since-mode]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderSince2020Cards();
-    });
-  });
-  renderSince2020Cards();
-}
-
 function renderAnalystResponse(res, fallbackNote = null) {
   const modePill =
     res.mode === "gemini"
-      ? `<span class="mode-pill mode-gemini">Gemini API (Grounded BYOK)</span>`
-      : `<span class="mode-pill mode-local">Zero-Key Local Engine</span>`;
+      ? `<span class="mode-pill mode-gemini">Gemini BYOK</span>`
+      : `<span class="mode-pill mode-local">Zero-Key Local</span>`;
 
   const metricsHtml =
     res.metrics && res.metrics.length > 0
@@ -721,11 +732,9 @@ function renderAnalystResponse(res, fallbackNote = null) {
       ${modePill}
     </div>
     ${warnHtml}
-    <p class="analyst-answer-text">${res.answer}</p>
     ${metricsHtml}
-    <div class="analyst-sources">
-      <strong>Verified Sources:</strong> ${res.sources.join(" · ")}
-    </div>
+    <p class="analyst-answer-text">${res.answer}</p>
+    <div class="analyst-sources"><strong>Sources:</strong> ${res.sources.join(" · ")}</div>
   `;
 }
 
@@ -740,8 +749,8 @@ function setupAnalyst(dataset) {
 
   const setStatus = (isGemini) => {
     statusEl.innerHTML = isGemini
-      ? `<i data-lucide="sparkles"></i> Gemini BYOK Active`
-      : `<i data-lucide="shield-check"></i> Zero-Key Local Mode`;
+      ? `<i data-lucide="sparkles"></i> Gemini BYOK`
+      : `<i data-lucide="shield-check"></i> Zero-Key Local`;
     statusEl.classList.toggle("gemini-on", isGemini);
     hydrateIcons();
   };
@@ -776,21 +785,18 @@ function setupAnalyst(dataset) {
 
     const apiKey = window.sessionStorage.getItem("india_macro_gemini_key") || keyInput.value.trim();
     if (apiKey) {
-      $("analyst-output").innerHTML = `<div class="analyst-loading">Querying Gemini with verified NPCI, World Bank &amp; RBI data...</div>`;
+      $("analyst-output").innerHTML = `<div class="analyst-loading">Querying Gemini with verified data...</div>`;
       try {
-        const res = await askGeminiAnalyst(q, apiKey, dataset);
-        renderAnalystResponse(res);
+        renderAnalystResponse(await askGeminiAnalyst(q, apiKey, dataset));
         return;
       } catch (err) {
-        const fallback = answerLocally(q, dataset);
         renderAnalystResponse(
-          fallback,
-          `Gemini call unavailable (${err.message}). Showing verified Zero-Key Local answer instead.`
+          answerLocally(q, dataset),
+          `Gemini unavailable (${err.message}). Showing Zero-Key Local answer.`
         );
         return;
       }
     }
-
     renderAnalystResponse(answerLocally(q, dataset));
   };
 
@@ -806,7 +812,7 @@ function setupAnalyst(dataset) {
   renderAnalystResponse(answerLocally("How big is UPI compared to India's GDP?", dataset));
 }
 
-function renderSourcesFooter(dataset) {
+function renderSources(dataset) {
   $("sources-list").innerHTML = dataset.metadata.sources
     .map(
       (s) => `
@@ -819,24 +825,14 @@ function renderSourcesFooter(dataset) {
     .join("");
 
   const cov = dataset.metadata.coverage;
-  $("masthead-coverage").textContent =
-    `NPCI ${dataset.upi_monthly[0].label} – ${dataset.upi_monthly[dataset.upi_monthly.length - 1].label} (${cov.upi_months_count} mos) · World Bank ${cov.macro_start_year}–${cov.macro_end_year} · RBI ${cov.rbi_rates_as_of}`;
-}
-
-function redrawAllCharts() {
-  if (!state.dataset) return;
-  renderHeroBento(state.dataset);
-  drawTimeline();
-  drawIndiaMapSection();
-  drawEcosystemCharts();
-  drawMacroCharts();
+  $("masthead-coverage").textContent = `NPCI ${cov.upi_months_count} mos · ${cov.states_count} States · World Bank · RBI ${cov.rbi_rates_as_of}`;
 }
 
 function setupThemeToggle() {
   $("theme-toggle").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", state.theme);
-    redrawAllCharts();
+    renderActiveRouteCharts();
   });
 }
 
@@ -844,12 +840,7 @@ function setupResizeHandler() {
   let timer = null;
   window.addEventListener("resize", () => {
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      document.querySelectorAll(".echarts-box, .gauge-canvas, .kpi-spark").forEach((el) => {
-        const inst = window.echarts && window.echarts.getInstanceByDom(el);
-        if (inst) inst.resize();
-      });
-    }, 120);
+    timer = setTimeout(resizeVisibleCharts, 120);
   });
 }
 
@@ -859,24 +850,23 @@ async function init() {
       fetch("./data/india-macro-upi.json"),
       fetch("./data/india-states.geojson"),
     ]);
-    if (!dataResp.ok) throw new Error(`Failed to load dataset (HTTP ${dataResp.status})`);
-    if (!geoResp.ok) throw new Error(`Failed to load India GeoJSON (HTTP ${geoResp.status})`);
+    if (!dataResp.ok) throw new Error(`Dataset HTTP ${dataResp.status}`);
+    if (!geoResp.ok) throw new Error(`GeoJSON HTTP ${geoResp.status}`);
     const [dataset, indiaGeo] = await Promise.all([dataResp.json(), geoResp.json()]);
     state.dataset = dataset;
     state.indiaGeo = indiaGeo;
 
-    renderSourcesFooter(dataset);
-    renderHeroBento(dataset);
+    renderSources(dataset);
     startLiveTicker(dataset.upi_monthly[dataset.upi_monthly.length - 1]);
     setupTimelineControls(dataset);
     setupComparisonCalculator(dataset);
-    setupIndiaMapSection();
-    setupEcosystemSection();
+    setupIndiaMapControls();
+    setupEcosystemControls();
     setupMacroSection(dataset);
-    setupSince2020Controls();
     setupAnalyst(dataset);
     setupThemeToggle();
     setupResizeHandler();
+    setupRouter();
     hydrateIcons();
   } catch (err) {
     document.body.insertAdjacentHTML(

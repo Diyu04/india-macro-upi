@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>India Macro &amp; UPI Pulse — Interactive Digital Economy Explorer</title>
+  <title>India Macro &amp; UPI Pulse — Interactive Digital Economy App</title>
   <meta
     name="description"
-    content="Interactive open-data showcase pairing 128 months of official NPCI UPI statistics (Apr 2016 to Nov 2026) with World Bank India macro data and live RBI policy rates."
+    content="Visual interactive explorer of India's UPI digital payments (128 months, 36 states, 780 districts), GDP, CPI inflation, and RBI rates."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,29 +26,39 @@
     <div class="orb orb-3"></div>
   </div>
 
-  <!-- Sticky Glass Navigation -->
+  <!-- Top App Bar -->
   <header class="glass-nav">
     <div class="container nav-inner">
-      <a href="#" class="brand-lockup">
+      <a href="#pulse" class="brand-lockup" data-route="pulse">
         <span class="brand-dot" aria-hidden="true"></span>
         <span class="brand-name">India Macro <em>&amp; UPI Pulse</em></span>
       </a>
 
-      <nav class="nav-links" aria-label="Primary sections">
-        <a href="#timeline">Timeline</a>
-        <a href="#india-map">India Map</a>
-        <a href="#ecosystem">Ecosystem</a>
-        <a href="#macro">Macro</a>
-        <a href="#since-2020">Since 2020</a>
-        <a href="#analyst">AI Analyst</a>
+      <!-- Desktop 5-Page App Switcher -->
+      <nav class="app-tabs" role="tablist" aria-label="Dashboard views">
+        <button type="button" class="app-tab active" role="tab" aria-selected="true" data-route="pulse">
+          <i data-lucide="activity"></i><span>Pulse</span>
+        </button>
+        <button type="button" class="app-tab" role="tab" aria-selected="false" data-route="map">
+          <i data-lucide="map"></i><span>India Map</span>
+        </button>
+        <button type="button" class="app-tab" role="tab" aria-selected="false" data-route="ecosystem">
+          <i data-lucide="layers"></i><span>Ecosystem</span>
+        </button>
+        <button type="button" class="app-tab" role="tab" aria-selected="false" data-route="macro">
+          <i data-lucide="bar-chart-3"></i><span>Macro</span>
+        </button>
+        <button type="button" class="app-tab" role="tab" aria-selected="false" data-route="analyst">
+          <i data-lucide="sparkles"></i><span>AI Desk</span>
+        </button>
       </nav>
 
       <div class="nav-actions">
-        <div class="live-pill" title="Derived from official NPCI Nov 2026 daily average (823.83M txns/day)">
+        <div class="live-pill" title="Official NPCI Nov 2026 pace: 823.83M txns/day">
           <span class="pulse-dot"></span>
-          <span class="live-pill-text">9,535 txns/sec</span>
+          <span>9,535/sec</span>
         </div>
-        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark or light theme" title="Switch theme">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch theme" title="Switch theme">
           <i data-lucide="sun" class="theme-icon-sun"></i>
           <i data-lucide="moon" class="theme-icon-moon"></i>
         </button>
@@ -56,362 +66,281 @@
     </div>
   </header>
 
-  <main class="container">
-    <!-- Hero Showcase + Live Ticker + Bento Grid -->
-    <section class="hero-section">
-      <div class="hero-top">
+  <main class="container app-main">
+    <!-- ==================== VIEW 1: PULSE (HERO + TIMELINE + CALC) ==================== -->
+    <section class="page-view active" id="view-pulse" data-view="pulse">
+      <div class="hero-compact">
         <div class="hero-copy">
           <div class="kicker-chip">
-            <i data-lucide="sparkles"></i>
-            <span id="masthead-coverage">Verified NPCI (128 mos) · World Bank (2015–2025) · RBI (Dec 2026)</span>
+            <i data-lucide="database"></i>
+            <span id="masthead-coverage">NPCI 128 mos · World Bank · RBI Dec 2026</span>
           </div>
-          <h1>
-            India's Digital Money <span class="serif-accent">Velocity</span>,<br />
-            Mapped Against Its Economy.
-          </h1>
-          <p class="hero-deck">
-            From zero to <strong>24.72 billion monthly payments</strong> in a single decade. Explore 128 consecutive months
-            of official NPCI data alongside India's GDP growth, disinflation, and RBI policy stance.
-          </p>
+          <h1>India's Digital Money <span class="serif-accent">Velocity</span></h1>
         </div>
 
-        <!-- Live Real-Time Counter Card -->
         <aside class="live-ticker-card">
           <div class="ticker-head">
-            <span class="ticker-badge"><span class="pulse-dot"></span> REAL-TIME PACE (NOV 2026 NPCI AVG)</span>
-            <i data-lucide="activity" class="ticker-icon"></i>
+            <span class="ticker-badge"><span class="pulse-dot"></span> LIVE NOV '26 PACE</span>
+            <span class="ticker-rate">823.8M/day · ₹1.04L Cr/day</span>
           </div>
-          <div class="ticker-sub">Estimated UPI activity since you opened this page:</div>
           <div class="ticker-grid">
             <div>
               <div class="ticker-val" id="live-txns-count">0</div>
-              <div class="ticker-lbl">UPI Transactions (~9,535 / sec)</div>
+              <div class="ticker-lbl">Txns since open</div>
             </div>
             <div>
               <div class="ticker-val accent-emerald" id="live-value-count">₹0.00 Cr</div>
-              <div class="ticker-lbl">Value Settled (~₹1.20 Cr / sec)</div>
+              <div class="ticker-lbl">Value settled</div>
             </div>
-          </div>
-          <div class="ticker-foot">
-            Calculated live from official NPCI Nov 2026 average: 823.83M txns &amp; ₹1,03,764 Cr per day.
           </div>
         </aside>
       </div>
 
-      <!-- Bento KPI Showcase (4 Sparkline Cards + Featured Radial GDP Gauge) -->
+      <!-- Bento KPIs + GDP Radial Gauge -->
       <div class="bento-hero">
         <div class="bento-kpis" id="kpi-strip"></div>
         <article class="bento-gauge-card">
           <div class="gauge-header">
-            <span class="card-kicker">MACRO MILESTONE</span>
-            <span class="delta-chip positive">+69.7 pp since 2020</span>
+            <span class="card-kicker">UPI / NOMINAL GDP</span>
+            <span class="delta-chip positive">+69.7 pp vs '20</span>
           </div>
-          <h3>UPI Share of Nominal GDP</h3>
-          <p class="gauge-sub">Annual UPI throughput vs India's ₹345.4L Cr nominal GDP (2025)</p>
           <div id="gdp-gauge-chart" class="gauge-canvas"></div>
           <div class="gauge-footer">
-            <div><span>2020 Share</span><strong>17.1%</strong></div>
-            <div><span>2025 Share</span><strong class="accent-saffron">86.8%</strong></div>
-            <div><span>2026 YTD (11m)</span><strong>₹324.3L Cr</strong></div>
+            <div><span>2020</span><strong>17.1%</strong></div>
+            <div><span>2025</span><strong class="accent-saffron">86.8%</strong></div>
+            <div><span>2026 YTD</span><strong>₹324.3L Cr</strong></div>
           </div>
         </article>
       </div>
-    </section>
 
-    <!-- Section 1: Interactive 10-Year UPI Explosion Timeline -->
-    <section id="timeline" class="viz-section">
-      <div class="section-head">
-        <div>
-          <span class="section-num">01</span>
-          <span class="section-eyebrow">DECADE OF DIGITAL RAILS · APR 2016 TO NOV 2026</span>
-          <h2>The UPI Explosion Timeline</h2>
-          <p>
-            Drag the interactive zoom brush inside the chart to slice any regime, toggle log scale to inspect early
-            exponential adoption, or switch metrics to watch average ticket size compress toward everyday merchant payments.
-          </p>
-        </div>
-      </div>
-
-      <div class="glass-card">
+      <!-- 10-Year Timeline -->
+      <div class="glass-card timeline-card">
         <div class="toolbar">
-          <div class="segmented" role="group" aria-label="Select timeline metric">
-            <button type="button" class="seg-btn active" data-timeline-metric="volume">
-              <i data-lucide="trending-up"></i> Volume (Bn)
-            </button>
-            <button type="button" class="seg-btn" data-timeline-metric="value">
-              <i data-lucide="indian-rupee"></i> Value (₹L Cr)
-            </button>
-            <button type="button" class="seg-btn" data-timeline-metric="ticket">
-              <i data-lucide="receipt"></i> Avg Ticket (₹)
-            </button>
-            <button type="button" class="seg-btn" data-timeline-metric="daily">
-              <i data-lucide="zap"></i> Daily Pace
-            </button>
-            <button type="button" class="seg-btn" data-timeline-metric="banks">
-              <i data-lucide="landmark"></i> Live Banks
-            </button>
+          <div class="segmented" role="group" aria-label="Timeline metric">
+            <button type="button" class="seg-btn active" data-timeline-metric="volume"><i data-lucide="trending-up"></i> Volume</button>
+            <button type="button" class="seg-btn" data-timeline-metric="value"><i data-lucide="indian-rupee"></i> Value</button>
+            <button type="button" class="seg-btn" data-timeline-metric="ticket"><i data-lucide="receipt"></i> Ticket</button>
+            <button type="button" class="seg-btn" data-timeline-metric="daily"><i data-lucide="zap"></i> Daily</button>
+            <button type="button" class="seg-btn" data-timeline-metric="banks"><i data-lucide="landmark"></i> Banks</button>
           </div>
 
           <div class="toolbar-right">
             <div class="segmented subtle" role="group" aria-label="Date range presets">
-              <button type="button" class="seg-btn active" data-timeline-preset="all">All 10Y</button>
-              <button type="button" class="seg-btn" data-timeline-preset="post2020">2020–26</button>
-              <button type="button" class="seg-btn" data-timeline-preset="last3y">2024–26</button>
-              <button type="button" class="seg-btn" data-timeline-preset="ytd2026">2026 YTD</button>
+              <button type="button" class="seg-btn active" data-timeline-preset="all">10Y</button>
+              <button type="button" class="seg-btn" data-timeline-preset="post2020">2020+</button>
+              <button type="button" class="seg-btn" data-timeline-preset="last3y">3Y</button>
+              <button type="button" class="seg-btn" data-timeline-preset="ytd2026">2026</button>
             </div>
             <label class="switch-pill">
               <input type="checkbox" id="timeline-log-toggle" />
-              <span>Log scale</span>
+              <span>Log</span>
             </label>
           </div>
         </div>
 
         <div class="window-ribbon">
-          <span id="timeline-range-label">Apr 2016 to Nov 2026 (128 months)</span>
-          <span class="ribbon-hint"><i data-lucide="move-horizontal"></i> Drag the zoom bar below the curve to inspect any window</span>
+          <strong id="timeline-range-label">Apr 2016 to Nov 2026 (128 months)</strong>
+          <span class="ribbon-hint"><i data-lucide="move-horizontal"></i> Drag zoom bar below</span>
         </div>
 
         <div id="timeline-chart" class="echarts-box echarts-tall"></div>
-
-        <div class="card-foot">
-          Source: National Payments Corporation of India (NPCI), UPI Product Statistics (128 monthly observations).
-          Formula: Avg Ticket (₹) = (Value in ₹ Crore × 10⁷) ÷ (Volume in Millions × 10⁶).
-        </div>
       </div>
 
-      <!-- Interactive YoY & Multi-Year Growth Calculator -->
+      <!-- Compact Growth Calculator -->
       <div class="glass-card calc-card">
         <div class="calc-top">
-          <div>
-            <h3><i data-lucide="calculator"></i> YoY &amp; Multi-Year Growth Calculator</h3>
-            <p>Pick any two months from NPCI's 10-year ledger to calculate exact multiples, annualized CAGR, and ticket-size shift.</p>
-          </div>
+          <h3><i data-lucide="calculator"></i> Growth Calculator</h3>
           <div class="segmented subtle">
-            <button type="button" class="seg-btn" id="cmp-preset-yoy">Latest YoY (Nov 25 → 26)</button>
-            <button type="button" class="seg-btn active" id="cmp-preset-2020">6-Year Jump (Nov 20 → 26)</button>
-            <button type="button" class="seg-btn" id="cmp-preset-covid">Since Lockdown (Apr 20 → Nov 26)</button>
+            <button type="button" class="seg-btn" id="cmp-preset-yoy">1Y YoY</button>
+            <button type="button" class="seg-btn active" id="cmp-preset-2020">Nov '20 → '26</button>
+            <button type="button" class="seg-btn" id="cmp-preset-covid">Lockdown → Now</button>
           </div>
         </div>
-
         <div class="calc-controls">
-          <label class="select-group">
-            <span>Baseline Month</span>
-            <select id="cmp-from"></select>
-          </label>
+          <label class="select-group"><span>From</span><select id="cmp-from"></select></label>
           <span class="vs-badge">VS</span>
-          <label class="select-group">
-            <span>Comparison Month</span>
-            <select id="cmp-to"></select>
-          </label>
+          <label class="select-group"><span>To</span><select id="cmp-to"></select></label>
         </div>
-
         <div id="cmp-results"></div>
+      </div>
+
+      <!-- Quick Jump Strip to Other Views -->
+      <div class="quick-jump-grid">
+        <button type="button" class="jump-card" data-route="map">
+          <i data-lucide="map"></i>
+          <div><strong>Explore India Map</strong><span>36 States · 780 Districts</span></div>
+          <i data-lucide="arrow-right" class="jump-arrow"></i>
+        </button>
+        <button type="button" class="jump-card" data-route="ecosystem">
+          <i data-lucide="layers"></i>
+          <div><strong>Apps &amp; P2M Split</strong><span>PhonePe · GPay · CRED Map</span></div>
+          <i data-lucide="arrow-right" class="jump-arrow"></i>
+        </button>
+        <button type="button" class="jump-card" data-route="macro">
+          <i data-lucide="bar-chart-3"></i>
+          <div><strong>Macro &amp; RBI</strong><span>GDP 7.8% · CPI 2.4% · Repo 6%</span></div>
+          <i data-lucide="arrow-right" class="jump-arrow"></i>
+        </button>
+        <button type="button" class="jump-card" data-route="analyst">
+          <i data-lucide="sparkles"></i>
+          <div><strong>Ask AI Analyst</strong><span>Zero-Key Local + Gemini</span></div>
+          <i data-lucide="arrow-right" class="jump-arrow"></i>
+        </button>
       </div>
     </section>
 
-    <!-- Section 2: Interactive India Choropleth Map (36 States/UTs + 780 Districts) -->
-    <section id="india-map" class="viz-section">
-      <div class="section-head section-head-split">
+    <!-- ==================== VIEW 2: INDIA MAP ==================== -->
+    <section class="page-view" id="view-map" data-view="map" hidden>
+      <div class="view-bar">
         <div>
-          <span class="section-num">02</span>
-          <span class="section-eyebrow">GEOGRAPHY OF DIGITAL PAYMENTS · 36 STATES &amp; 780 DISTRICTS</span>
-          <h2>India Regional &amp; Statewise UPI Map</h2>
-          <p>
-            Official NPCI Nov 2026 state and district data. Hover or click any Indian state to drill down into its top
-            districts, or switch to <strong>Avg Ticket (₹)</strong> to see how payment sizes flip across India's regions.
-          </p>
+          <span class="section-eyebrow">NPCI NOV 2026 · 36 STATES &amp; 780 DISTRICTS</span>
+          <h2>India Regional UPI Map</h2>
         </div>
-        <div class="segmented" role="group" aria-label="Select India map metric">
-          <button type="button" class="seg-btn active" data-map-metric="volume">
-            <i data-lucide="map"></i> Volume (Mn)
-          </button>
-          <button type="button" class="seg-btn" data-map-metric="value">
-            <i data-lucide="indian-rupee"></i> Value (₹ Cr)
-          </button>
-          <button type="button" class="seg-btn" data-map-metric="ticket">
-            <i data-lucide="receipt"></i> Avg Ticket (₹)
-          </button>
+        <div class="segmented" role="group" aria-label="Map metric">
+          <button type="button" class="seg-btn active" data-map-metric="volume"><i data-lucide="map"></i> Volume</button>
+          <button type="button" class="seg-btn" data-map-metric="value"><i data-lucide="indian-rupee"></i> Value</button>
+          <button type="button" class="seg-btn" data-map-metric="ticket"><i data-lucide="receipt"></i> Avg Ticket</button>
         </div>
       </div>
 
       <div class="map-layout">
         <div class="glass-card map-canvas-card">
           <div class="map-top-bar">
-            <span class="map-hint"><i data-lucide="mouse-pointer-click"></i> Click any state to inspect its top districts</span>
+            <span class="map-hint"><i data-lucide="mouse-pointer-click"></i> Tap any state for districts</span>
             <button type="button" class="seg-btn subtle-reset" id="map-reset-btn" hidden>
-              <i data-lucide="rotate-ccw"></i> Back to All India
+              <i data-lucide="rotate-ccw"></i> All India
             </button>
           </div>
           <div id="india-map-chart" class="echarts-box echarts-map"></div>
-          <div class="card-foot" id="map-footnote">
-            Source: NPCI UPI Statewise &amp; District Statistics (Nov 2026). Covers 36 States/UTs &amp; 780 mapped districts (57.6% of national volume; remainder is unmapped pincodes/other).
-          </div>
+          <div class="card-foot">NPCI Statewise Stats (Nov 2026) · 57.6% of national volume mapped to pincodes.</div>
         </div>
 
         <aside class="glass-card map-side-card">
           <div id="map-national-view">
             <div class="card-head card-head-split">
               <div>
-                <h3 id="map-side-title">Top 10 States by UPI Volume</h3>
-                <p class="card-sub" id="map-side-sub">Click any state row below or on the map to explore its districts.</p>
+                <h3 id="map-side-title">Top 10 States</h3>
+                <p class="card-sub" id="map-side-sub">Tap a row to drill down</p>
               </div>
               <div class="segmented subtle">
                 <button type="button" class="seg-btn active" data-map-side-tab="states">States</button>
                 <button type="button" class="seg-btn" data-map-side-tab="districts">Districts</button>
-                <button type="button" class="seg-btn" data-map-side-tab="regions">6 Regions</button>
+                <button type="button" class="seg-btn" data-map-side-tab="regions">Regions</button>
               </div>
             </div>
             <div class="rank-list" id="map-rank-list"></div>
           </div>
-
           <div id="map-state-detail" hidden></div>
         </aside>
       </div>
     </section>
 
-    <!-- Section 3: UPI Ecosystem — P2M Takeover + Apps / Ticket Map / Banks -->
-    <section id="ecosystem" class="viz-section">
-      <div class="section-head">
+    <!-- ==================== VIEW 3: ECOSYSTEM (P2M + APPS + BANKS) ==================== -->
+    <section class="page-view" id="view-ecosystem" data-view="ecosystem" hidden>
+      <div class="view-bar">
         <div>
-          <span class="section-num">03</span>
-          <span class="section-eyebrow">MERCHANT REVOLUTION &amp; MARKET POWER</span>
-          <h2>Why Ticket Sizes Collapsed &amp; Who Owns the Rails</h2>
-          <p>
-            A falling average ticket size is UPI's biggest victory: merchant QR scans overtook peer transfers after 2021,
-            while two consumer apps now control 76.3% of India's transaction volume and SBI alone routes 25.2%.
-          </p>
+          <span class="section-eyebrow">MERCHANT REVOLUTION &amp; MARKET SHARE</span>
+          <h2>UPI Ecosystem &amp; Ticket Collapse</h2>
+        </div>
+        <div class="segmented" role="group" aria-label="Ecosystem view">
+          <button type="button" class="seg-btn active" data-eco-tab="apps">Top Apps</button>
+          <button type="button" class="seg-btn" data-eco-tab="scatter">Ticket Map</button>
+          <button type="button" class="seg-btn" data-eco-tab="banks">Top Banks</button>
         </div>
       </div>
 
       <div class="split-grid">
         <div class="glass-card">
           <div class="card-head">
-            <div>
-              <h3>Merchant (P2M) Surge vs Ticket Collapse</h3>
-              <p class="card-sub">
-                P2M share climbed from <strong>39.1%</strong> (Nov 2021, ₹917 avg) to <strong>62.6%</strong> (Nov 2026, ₹620 avg),
-                while P2P transfers remained above ₹2,300.
-              </p>
-            </div>
+            <h3>P2M Merchant Surge vs Ticket Collapse</h3>
+            <p class="card-sub">Merchant share: <strong>39.1% → 62.6%</strong> · P2M avg: <strong>₹620</strong> vs P2P <strong>₹2,331</strong></p>
           </div>
           <div id="p2m-chart" class="echarts-box echarts-med"></div>
-          <div class="card-foot">Source: NPCI UPI Ecosystem Statistics: P2P and P2M Transactions (Nov 2021 to Nov 2026).</div>
+          <div class="card-foot">NPCI P2P &amp; P2M Statistics (Nov 2021 to Nov 2026)</div>
         </div>
 
         <div class="glass-card">
-          <div class="card-head card-head-split">
-            <div>
-              <h3 id="ecosystem-bar-title">Top 10 UPI Apps Market Share (Nov 2026)</h3>
-              <p class="card-sub" id="ecosystem-bar-sub"></p>
-            </div>
-            <div class="segmented subtle">
-              <button type="button" class="seg-btn active" data-eco-tab="apps">Top Apps</button>
-              <button type="button" class="seg-btn" data-eco-tab="scatter">Ticket Map</button>
-              <button type="button" class="seg-btn" data-eco-tab="banks">Top Banks</button>
-            </div>
+          <div class="card-head">
+            <h3 id="ecosystem-bar-title">Top 10 UPI Apps (Nov 2026)</h3>
+            <p class="card-sub" id="ecosystem-bar-sub"></p>
           </div>
           <div id="ecosystem-bar-chart" class="echarts-box echarts-med"></div>
-          <div class="card-foot">Source: NPCI UPI Ecosystem Statistics: UPI Apps &amp; Top 50 Member Banks (Nov 2026).</div>
+          <div class="card-foot">NPCI UPI Apps &amp; Top 50 Member Banks (Nov 2026)</div>
         </div>
       </div>
     </section>
 
-    <!-- Section 4: Macro vs Digital Reality -->
-    <section id="macro" class="viz-section">
-      <div class="section-head">
+    <!-- ==================== VIEW 4: MACRO & SINCE 2020 ==================== -->
+    <section class="page-view" id="view-macro" data-view="macro" hidden>
+      <div class="view-bar">
         <div>
-          <span class="section-num">04</span>
-          <span class="section-eyebrow">MACROECONOMICS MEETS DIGITAL VELOCITY</span>
-          <h2>Macro vs Digital Reality (2017–2025)</h2>
-          <p>
-            Compare India's real GDP growth and CPI inflation (World Bank / MoSPI / IMF IFS) side by side with UPI's
-            share of nominal GDP and internet penetration. Slide the window to focus on any macro regime.
-          </p>
+          <span class="section-eyebrow">WORLD BANK 2017–2025 · RBI DEC 2026</span>
+          <h2>Macro vs Digital Reality</h2>
         </div>
-      </div>
-
-      <div class="glass-card slider-card">
-        <div class="slider-inner">
-          <div class="slider-info">
-            <i data-lucide="sliders-horizontal"></i>
-            <span>Macro Window:</span>
-            <strong id="macro-range-label">Full Calendar Years 2017 to 2025 (9 years)</strong>
-          </div>
-          <div class="range-pair">
-            <label>
-              <span>From</span>
-              <input type="range" id="macro-start-slider" min="2017" max="2023" value="2017" step="1" />
-            </label>
-            <label>
-              <span>To</span>
-              <input type="range" id="macro-end-slider" min="2019" max="2025" value="2025" step="1" />
-            </label>
-          </div>
+        <div class="range-pair compact-slider">
+          <strong id="macro-range-label">2017–2025</strong>
+          <label><span>From</span><input type="range" id="macro-start-slider" min="2017" max="2023" value="2017" step="1" /></label>
+          <label><span>To</span><input type="range" id="macro-end-slider" min="2019" max="2025" value="2025" step="1" /></label>
         </div>
       </div>
 
       <div class="split-grid">
         <div class="glass-card">
           <div class="card-head">
-            <div>
-              <h3>Real GDP Growth vs CPI Inflation (%)</h3>
-              <p class="card-sub">
-                From COVID's -5.78% shock and 2022's 6.70% CPI peak to a 2025 Goldilocks regime: <strong>7.82% GDP</strong> and <strong>2.40% CPI</strong>.
-              </p>
-            </div>
+            <h3>Real GDP vs CPI Inflation (%)</h3>
+            <p class="card-sub">2025 Goldilocks: <strong>+7.82% GDP</strong> · <strong>2.40% CPI</strong></p>
           </div>
           <div id="macro-rates-chart" class="echarts-box echarts-med"></div>
-          <div class="card-foot">Source: World Bank Open Data API v2 (NY.GDP.MKTP.KD.ZG &amp; FP.CPI.TOTL.ZG, updated Dec 2026).</div>
+          <div class="card-foot">World Bank Open Data API (NY.GDP.MKTP.KD.ZG &amp; FP.CPI.TOTL.ZG)</div>
         </div>
 
         <div class="glass-card">
           <div class="card-head card-head-split">
             <div>
-              <h3>Digital Throughput vs Economy</h3>
-              <p class="card-sub">
-                UPI value expanded from 0.3% of India's nominal GDP (2017) to <strong>86.8%</strong> (2025).
-              </p>
+              <h3>UPI Scale vs Economy</h3>
+              <p class="card-sub"><strong>0.3% → 86.8%</strong> of Nominal GDP</p>
             </div>
             <div class="segmented subtle">
-              <button type="button" class="seg-btn active" data-digital-mode="gdp">% of GDP</button>
-              <button type="button" class="seg-btn" data-digital-mode="inclusion">Internet &amp; Per Capita</button>
+              <button type="button" class="seg-btn active" data-digital-mode="gdp">% GDP</button>
+              <button type="button" class="seg-btn" data-digital-mode="inclusion">Internet</button>
             </div>
           </div>
           <div id="digital-share-chart" class="echarts-box echarts-med"></div>
-          <div class="card-foot">Source: NPCI annual aggregates divided by World Bank nominal INR GDP (NY.GDP.MKTP.CN) &amp; ITU.</div>
+          <div class="card-foot">NPCI / World Bank Nominal INR GDP &amp; ITU</div>
         </div>
       </div>
 
-      <!-- Official RBI Policy Snapshot -->
+      <!-- RBI Policy Strip -->
       <div class="glass-card rbi-card">
         <div class="rbi-top">
-          <div>
-            <h3><i data-lucide="landmark"></i> Reserve Bank of India (RBI) Policy &amp; Banking Pulse</h3>
-            <p>Live official rates pulled from RBI's National Summary Data Page (Weekly Statistical Supplement).</p>
-          </div>
+          <h3><i data-lucide="landmark"></i> RBI Policy Rates</h3>
           <span class="rbi-pill" id="rbi-date-badge">Official RBI NSDP</span>
         </div>
         <div class="rbi-grid" id="rbi-rates-grid"></div>
       </div>
 
-      <!-- Annual Ledger Table -->
+      <!-- Since 2020 Visual Bento -->
+      <div class="sub-bar">
+        <h3>What Changed Since 2020?</h3>
+        <div class="segmented subtle">
+          <button type="button" class="seg-btn active" data-since-mode="annual">2020 → 2025</button>
+          <button type="button" class="seg-btn" data-since-mode="monthly">Nov '20 → '26</button>
+        </div>
+      </div>
+      <div class="insights-grid" id="since-2020-grid"></div>
+
+      <!-- Collapsible Annual Ledger -->
       <details class="glass-card ledger-details">
         <summary>
-          <span><i data-lucide="table-2"></i> Open Full Annual Reference Ledger (2017–2026 YTD)</span>
-          <span class="summary-hint">Click to expand / collapse</span>
+          <span><i data-lucide="table-2"></i> Annual Data Table (2017–2026 YTD)</span>
+          <span class="summary-hint">Expand</span>
         </summary>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Year</th>
-                <th class="num">UPI Volume</th>
-                <th class="num">UPI Value</th>
-                <th class="num">Avg Ticket</th>
-                <th class="num">UPI % GDP</th>
-                <th class="num">Real GDP</th>
-                <th class="num">CPI Inflation</th>
-                <th class="num">Internet %</th>
+                <th>Year</th><th class="num">Volume</th><th class="num">Value</th><th class="num">Ticket</th>
+                <th class="num">% GDP</th><th class="num">GDP</th><th class="num">CPI</th><th class="num">Net %</th>
               </tr>
             </thead>
             <tbody id="annual-table-body"></tbody>
@@ -420,38 +349,15 @@
       </details>
     </section>
 
-    <!-- Section 5: What Changed Since 2020? -->
-    <section id="since-2020" class="viz-section">
-      <div class="section-head section-head-split">
+    <!-- ==================== VIEW 5: AI DESK + OPEN DATA SOURCES ==================== -->
+    <section class="page-view" id="view-analyst" data-view="analyst" hidden>
+      <div class="view-bar">
         <div>
-          <span class="section-num">05</span>
-          <span class="section-eyebrow">STRUCTURAL SHIFT</span>
-          <h2>What Changed Since 2020?</h2>
-          <p>Six verified before-and-after transformations comparing pandemic-era India against today.</p>
-        </div>
-        <div class="segmented">
-          <button type="button" class="seg-btn active" data-since-mode="annual">Full Year (2020 → 2025)</button>
-          <button type="button" class="seg-btn" data-since-mode="monthly">Latest Pulse (Nov 20 → Nov 26)</button>
-        </div>
-      </div>
-
-      <div class="insights-grid" id="since-2020-grid"></div>
-    </section>
-
-    <!-- Section 6: Grounded AI Macro Analyst Terminal -->
-    <section id="analyst" class="viz-section">
-      <div class="section-head section-head-split">
-        <div>
-          <span class="section-num">06</span>
-          <span class="section-eyebrow">INTERACTIVE RESEARCH DESK</span>
+          <span class="section-eyebrow">GROUNDED RESEARCH TERMINAL</span>
           <h2>AI Macro Analyst</h2>
-          <p>
-            Ask plain-English questions about any month, year, macro shift, or app market share. Runs instantly in
-            <strong>Zero-Key Local Mode</strong> with exact cited numbers, or plug in a free Google Gemini key for open-ended synthesis.
-          </p>
         </div>
         <span class="status-pill" id="analyst-mode-status">
-          <i data-lucide="shield-check"></i> Zero-Key Local Mode
+          <i data-lucide="shield-check"></i> Zero-Key Local
         </span>
       </div>
 
@@ -462,67 +368,70 @@
             <input
               type="text"
               id="analyst-input"
-              placeholder="Ask e.g. 'Compare Apr 2020 and Nov 2026' or 'Why did average UPI ticket size fall?'"
+              placeholder="Ask about any month, state, GDP, inflation, or UPI app..."
               aria-label="Ask the AI Macro Analyst"
             />
           </div>
-          <button type="submit" class="glow-btn">
-            <i data-lucide="sparkles"></i> Analyze
-          </button>
+          <button type="submit" class="glow-btn"><i data-lucide="sparkles"></i> Ask</button>
         </form>
 
         <div class="chips-row" id="analyst-chips"></div>
-
         <div class="analyst-output" id="analyst-output" aria-live="polite"></div>
 
         <details class="byok-drawer">
-          <summary><i data-lucide="key-round"></i> Optional: Connect Free Google Gemini API Key (Browser-Only BYOK)</summary>
-          <p class="byok-note">
-            Your key stays strictly in your browser's <code>sessionStorage</code> and is sent only directly to Google's
-            Gemini API with a compact verified digest of our NPCI, World Bank, and RBI dataset.
-          </p>
+          <summary><i data-lucide="key-round"></i> Optional: Connect Free Google Gemini API Key (Browser-Only)</summary>
+          <p class="byok-note">Stored only in browser <code>sessionStorage</code>; sent directly to Google Gemini with our verified dataset digest.</p>
           <div class="byok-controls">
-            <input
-              type="password"
-              id="gemini-key-input"
-              placeholder="Paste free Gemini API key (AIza...)"
-              autocomplete="off"
-            />
-            <button type="button" class="seg-btn active" id="save-gemini-key">Enable Gemini</button>
-            <button type="button" class="seg-btn" id="clear-gemini-key">Clear Key</button>
+            <input type="password" id="gemini-key-input" placeholder="Paste free Gemini API key (AIza...)" autocomplete="off" />
+            <button type="button" class="seg-btn active" id="save-gemini-key">Enable</button>
+            <button type="button" class="seg-btn" id="clear-gemini-key">Clear</button>
           </div>
         </details>
+      </div>
+
+      <!-- Compact Open Data & Official Sources Card -->
+      <div class="glass-card sources-card">
+        <div class="sources-head">
+          <div>
+            <span class="section-eyebrow">VERIFIED OFFICIAL SOURCES</span>
+            <h3>Open Data Downloads &amp; Citations</h3>
+          </div>
+          <div class="download-row">
+            <a href="./data/npci-upi-monthly.csv" download><i data-lucide="download"></i> Monthly CSV</a>
+            <a href="./data/npci-upi-states.csv" download><i data-lucide="map-pin"></i> States CSV</a>
+            <a href="./data/worldbank-india-macro.csv" download><i data-lucide="download"></i> Macro CSV</a>
+            <a href="./data/india-macro-upi.json" download><i data-lucide="file-json"></i> JSON</a>
+          </div>
+        </div>
+        <ul class="sources-list" id="sources-list"></ul>
       </div>
     </section>
   </main>
 
-  <footer id="sources" class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <span class="section-eyebrow">OPEN DATA &amp; REPRODUCIBILITY</span>
-          <h3>100% Real Official Public Data</h3>
-          <p class="footer-desc">
-            Every figure on this dashboard is fetched directly by <code>scripts/fetch_data.py</code> from official
-            institutions with zero fabricated rows. Download the cleaned open datasets directly:
-          </p>
-          <div class="download-row">
-            <a href="./data/npci-upi-monthly.csv" download><i data-lucide="download"></i> NPCI Monthly CSV (128 rows)</a>
-            <a href="./data/npci-upi-states.csv" download><i data-lucide="map-pin"></i> NPCI States CSV (36 rows)</a>
-            <a href="./data/worldbank-india-macro.csv" download><i data-lucide="download"></i> World Bank Macro CSV</a>
-            <a href="./data/india-macro-upi.json" download><i data-lucide="file-json"></i> Combined JSON</a>
-          </div>
-        </div>
-        <div>
-          <ul class="sources-list" id="sources-list"></ul>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <span>Built by <strong>Diya Bajaj</strong> (<a href="https://github.com/Diyu04" target="_blank" rel="noopener noreferrer">@Diyu04</a>)</span>
-        <span>Apache ECharts 5 · Static ESM · Automated CI Test Gate · GitHub Pages</span>
-      </div>
+  <footer class="mini-footer">
+    <div class="container mini-footer-inner">
+      <span>Built by <strong>Diya Bajaj</strong> (<a href="https://github.com/Diyu04/india-macro-upi" target="_blank" rel="noopener noreferrer">@Diyu04</a>)</span>
+      <span>100% Real Official Data · NPCI · World Bank · RBI</span>
     </div>
   </footer>
+
+  <!-- Mobile Sticky Bottom App Bar -->
+  <nav class="mobile-dock" role="tablist" aria-label="Mobile navigation">
+    <button type="button" class="dock-btn active" data-route="pulse">
+      <i data-lucide="activity"></i><span>Pulse</span>
+    </button>
+    <button type="button" class="dock-btn" data-route="map">
+      <i data-lucide="map"></i><span>Map</span>
+    </button>
+    <button type="button" class="dock-btn" data-route="ecosystem">
+      <i data-lucide="layers"></i><span>Apps</span>
+    </button>
+    <button type="button" class="dock-btn" data-route="macro">
+      <i data-lucide="bar-chart-3"></i><span>Macro</span>
+    </button>
+    <button type="button" class="dock-btn" data-route="analyst">
+      <i data-lucide="sparkles"></i><span>AI</span>
+    </button>
+  </nav>
 </body>
 </html>
